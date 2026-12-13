@@ -64,7 +64,10 @@ fi
 . "$HAR/env.sh"
 
 STEG='start'
-steg() { STEG=$1; echo; echo "==> $STEG"; }
+steg() { STEG=$1; echo; echo "==> $STEG"
+  # framsteg till Kontrolltornet när bygget körs ur byggkön (BYGG_NR = radens nummer i BYGGKO.md)
+  if [ -n "${BYGG_NR:-}" ]; then n=${STEG%%/*}; case $n in ''|*[!0-9]*) n=0;; esac
+    python3 /mnt/d/GamesProjects/_lock/framsteg.py bygg "$BYGG_NR" "$((n > 0 ? n - 1 : 0))" 8 steg "$STEG" >/dev/null 2>&1 || true; fi; }
 stopp() { echo; echo "STOPP i steget «$STEG»: $*" >&2; exit 1; }
 trap 'rc=$?; [ $rc -eq 0 ] || [ "$STEG" = start ] || echo "STOPP: steget «$STEG» misslyckades (felkod $rc)" >&2; exit $rc' EXIT
 
