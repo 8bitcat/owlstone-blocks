@@ -5,7 +5,7 @@ import { spr, draw, drawFoot, animFrame } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist, dayNo, dailyDone } from './state.js';
-import { ROOMS, curRoom, roomPct, roomFrac, roomsDone, allDone, drawSky, drawHill, drawAbbey, abbeySize, roomRect, curOwl, STONES, upkeepFrac } from './abbey.js';
+import { ROOMS, curRoom, roomPct, roomFrac, roomsDone, allDone, drawSky, drawHill, drawMeadow, drawAbbey, abbeySize, roomRect, curOwl, STONES, upkeepFrac } from './abbey.js';
 import { giftReady, streakNow, gv } from './gavor.js';
 import { questsWaiting } from './quests.js';
 import { owns, mortarMult } from './kop.js';
@@ -22,10 +22,10 @@ export function makeStart(G) {
       drawSky(c, W, H, time);
       // klostret på kullen
       const [aw, ah] = abbeySize();
-      const btnH = 30 + 6 + 26 + 8, ground = Math.min(bot - btnH - 58, top + 70 + ah);
+      const btnH = 30 + 6 + 26 + 8, gHi = top + 70 + ah, gLo = bot - btnH - 58, ground = Math.round(gLo > gHi ? gHi + (gLo - gHi) * 0.55 : gLo);   // höga skärmar: klostret längre ned, ängen fyller resten
       const ax = Math.round((W - aw) / 2), ay = ground - ah;
       const hillBottom = drawHill(c, W, ground);
-      c.fillStyle = '#456c3b'; if (hillBottom < H) c.fillRect(0, hillBottom, W, H - hillBottom);
+      drawMeadow(c, W, hillBottom, H);
       drawAbbey(c, ax, ay, time);
       // nuvarande rum: en liten guldpil som gungar ovanför
       if (!allDone()) { const [rx, ry, rw] = roomRect(curRoom()); const bob = Math.round(Math.sin(time * 3) * 2); if (!draw(c, 'arrow_d', ax + rx + (rw >> 1) - 4, ay + ry - 12 + bob)) { c.fillStyle = C.gold2; c.fillRect(ax + rx + (rw >> 1) - 1, ay + ry - 9 + bob, 3, 5); c.fillRect(ax + rx + (rw >> 1) - 3, ay + ry - 5 + bob, 7, 2); } }
@@ -52,6 +52,9 @@ export function makeStart(G) {
         if (mortarMult() > 1) text(c, t('Dubbelt murbruk'), W / 2, py + 40, { font: 'small', align: 'center', color: C.gold2, outline: C.ink2 });
         else if (i < 11) text(c, t('Sedan: {0}', t(ROOMS[i + 1].name)), W / 2, py + 40, { font: 'small', align: 'center', color: C.cream, outline: C.ink2 });
       }
+      // ---------- loggan i himlen, om den får plats mellan skylten och klostret ----------
+      const lg = spr('logo');
+      if (lg) { const room = ay - (py + 50); if (room >= lg.h - 6) draw(c, 'logo', Math.round((W - lg.w) / 2), py + 50 + Math.max(0, Math.floor((room - lg.h) * 0.45))); }
       // ---------- knapparna ----------
       const by = bot - btnH;
       // erbjudandet (Lärlingspaket i 72 timmar) som en vimpel ovanför Spela
@@ -92,7 +95,7 @@ export function makeFilm(G, i) {
       if (time > 2.6 && time < 3.8) { c.fillStyle = `rgba(23,28,51,${Math.min(1, (time - 2.6) / 0.6) * (1 - Math.max(0, (time - 3.2) / 0.6))})`; c.fillRect(0, 0, W, H); }
       const sc = full && full.w * 2 <= W - 8 ? 2 : 1;
       const rw = (full?.w || 60) * sc, rh = (full?.h || 60) * sc, rx = Math.round((W - rw) / 2), ry = Math.round(top + 70 + (150 - rh) / 2);
-      c.fillStyle = '#456c3b'; c.fillRect(0, ry + rh - 4, W, H - ry - rh + 4);
+      drawMeadow(c, W, drawHill(c, W, ry + rh), H);   // rummet står på kullen
       const fr = Math.min(1, time / 2.4);
       if (full) {
         const img = (s, f = 0) => c.drawImage(s.img, f * s.w, 0, s.w, s.h, rx, ry, rw, rh);

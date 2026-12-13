@@ -1,4 +1,4 @@
-// Greenhouse Grid Logics köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
+// Owlstone Blockss köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), priserna
 // ur betalplanen i KONCEPT.md. Alla länder utom Kina. Spelets sida: js/kop.js (PRODUCTS) + js/shop.js.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -14,10 +14,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846836410';   // Greenhouse Grid Logic
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846871374';   // Owlstone Blocks
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/shot.mjs --en --size iap --only butik)
-const REVIEW = 'Open the shop with the basket button on the start screen. The Gardener\'s Key (non-consumable) opens every room including the Cactus Corner, removes the waiting time for hints and doubles the growth points for the greenhouse. The Cactus Corner (non-consumable) opens the fourth room with 60 extra puzzles; it is the last room on the level map (arrow to the right three times) and shows a button to the shop. The Watering Can (consumable) gives 15 hints; a hint is used with the water drop button at the top right of a puzzle. Non-consumables can be restored with Restore purchases in the shop. The 180 puzzles in the first three rooms and the daily puzzle are free and can be finished without buying anything. No account needed.';
+const REVIEW = 'Open the SHOP with the button on the bottom row of the title screen. Master Mason\'s Chest (non-consumable) unlocks all five stone types and all owls (chosen under ABBEY), includes the Stonemason\'s Tools, gives 20 chisels and 20 swaps and doubles the mortar earned forever (shown as x2 on the score). Stonemason\'s Tools (non-consumable) adds a fourth slot on the shelf below the frame: drag a block there to set it aside, and the next set of blocks is shown in advance; without it the slot shows a lock. Apprentice\'s Pack (consumable) gives 10 chisels and 5 swaps (the two buttons under the shelf during a round) and double mortar for 3 days. Non-consumables can be restored with Restore purchases in the shop. All twelve rooms of the abbey and the Daily Puzzle can be finished without buying anything. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -41,14 +41,14 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, betalplanen i KONCEPT.md; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.greenhouse.';
+const PFX = 'io.eightbitcat.owlstone.';
 const PRODUKTER = [
-  { sku: PFX + 'key', typ: 'NON_CONSUMABLE', usd: 7.99, loc: {
-    'en-US': ["Gardener's Key", 'All rooms, no hint wait, double growth'], sv: ['Trädgårdsmästarens nyckel', 'Alla rum, tips utan väntan, dubbel tillväxt'] } },
-  { sku: PFX + 'cactus', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ['Cactus Corner', '60 new puzzles with the cactus'], sv: ['Kaktushörnan', '60 nya banor med kaktusen'] } },
-  { sku: PFX + 'can', typ: 'CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Watering Can', '15 hints that show a safe square'], sv: ['Vattenkanna', '15 tips som visar en säker ruta'] } },
+  { sku: PFX + 'kista', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
+    'en-US': ["Master Mason's Chest", 'All stones & owls, 4th slot, double mortar'], sv: ['Mästarmurarens kista', 'Alla stenar och ugglor, 4:e fack, x2 murbruk'] } },
+  { sku: PFX + 'verktyg', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ["Stonemason's Tools", 'A fourth slot and a peek at the next blocks'], sv: ['Stenhuggarens verktyg', 'Ett fjärde fack och nästa block i förväg'] } },
+  { sku: PFX + 'larling', typ: 'CONSUMABLE', usd: 2.99, loc: {
+    'en-US': ["Apprentice's Pack", '10 chisels, 5 swaps, double mortar 3 days'], sv: ['Lärlingspaket', '10 mejslar, 5 byt, dubbelt murbruk 3 dagar'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect

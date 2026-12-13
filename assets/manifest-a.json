@@ -1,0 +1,436 @@
+{
+ "sprites": {
+  "bg_sky": {
+   "file": "abbey/bg_sky.png",
+   "w": 264,
+   "h": 300
+  },
+  "bg_sky_night": {
+   "file": "abbey/bg_sky_night.png",
+   "w": 264,
+   "h": 300
+  },
+  "bg_hills": {
+   "file": "abbey/bg_hills.png",
+   "w": 264,
+   "h": 110
+  },
+  "hill": {
+   "file": "abbey/hill.png",
+   "w": 264,
+   "h": 96
+  },
+  "scaffold": {
+   "file": "abbey/scaffold.png",
+   "w": 16,
+   "h": 12
+  },
+  "hoist": {
+   "file": "abbey/hoist.png",
+   "w": 12,
+   "h": 28,
+   "frames": 2,
+   "anims": {
+    "sway": [
+     0,
+     2,
+     2
+    ]
+   }
+  },
+  "room_kapell": {
+   "file": "abbey/room_kapell.png",
+   "w": 45,
+   "h": 69,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_kapell_ruin": {
+   "file": "abbey/room_kapell_ruin.png",
+   "w": 45,
+   "h": 69
+  },
+  "room_kapell_sketch": {
+   "file": "abbey/room_kapell_sketch.png",
+   "w": 45,
+   "h": 69
+  },
+  "room_ortagard": {
+   "file": "abbey/room_ortagard.png",
+   "w": 59,
+   "h": 20,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_ortagard_ruin": {
+   "file": "abbey/room_ortagard_ruin.png",
+   "w": 59,
+   "h": 20
+  },
+  "room_ortagard_sketch": {
+   "file": "abbey/room_ortagard_sketch.png",
+   "w": 59,
+   "h": 20
+  },
+  "room_bibliotek": {
+   "file": "abbey/room_bibliotek.png",
+   "w": 34,
+   "h": 73,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_bibliotek_ruin": {
+   "file": "abbey/room_bibliotek_ruin.png",
+   "w": 34,
+   "h": 73
+  },
+  "room_bibliotek_sketch": {
+   "file": "abbey/room_bibliotek_sketch.png",
+   "w": 34,
+   "h": 73
+  },
+  "room_refektorium": {
+   "file": "abbey/room_refektorium.png",
+   "w": 63,
+   "h": 42,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_refektorium_ruin": {
+   "file": "abbey/room_refektorium_ruin.png",
+   "w": 63,
+   "h": 42
+  },
+  "room_refektorium_sketch": {
+   "file": "abbey/room_refektorium_sketch.png",
+   "w": 63,
+   "h": 42
+  },
+  "room_skriptorium": {
+   "file": "abbey/room_skriptorium.png",
+   "w": 42,
+   "h": 27,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_skriptorium_ruin": {
+   "file": "abbey/room_skriptorium_ruin.png",
+   "w": 42,
+   "h": 27
+  },
+  "room_skriptorium_sketch": {
+   "file": "abbey/room_skriptorium_sketch.png",
+   "w": 42,
+   "h": 27
+  },
+  "room_bageri": {
+   "file": "abbey/room_bageri.png",
+   "w": 53,
+   "h": 35,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_bageri_ruin": {
+   "file": "abbey/room_bageri_ruin.png",
+   "w": 53,
+   "h": 35
+  },
+  "room_bageri_sketch": {
+   "file": "abbey/room_bageri_sketch.png",
+   "w": 53,
+   "h": 35
+  },
+  "room_sovsal": {
+   "file": "abbey/room_sovsal.png",
+   "w": 58,
+   "h": 51,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_sovsal_ruin": {
+   "file": "abbey/room_sovsal_ruin.png",
+   "w": 58,
+   "h": 51
+  },
+  "room_sovsal_sketch": {
+   "file": "abbey/room_sovsal_sketch.png",
+   "w": 58,
+   "h": 51
+  },
+  "room_korsgang": {
+   "file": "abbey/room_korsgang.png",
+   "w": 66,
+   "h": 29,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_korsgang_ruin": {
+   "file": "abbey/room_korsgang_ruin.png",
+   "w": 66,
+   "h": 29
+  },
+  "room_korsgang_sketch": {
+   "file": "abbey/room_korsgang_sketch.png",
+   "w": 66,
+   "h": 29
+  },
+  "room_bikupa": {
+   "file": "abbey/room_bikupa.png",
+   "w": 48,
+   "h": 29,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_bikupa_ruin": {
+   "file": "abbey/room_bikupa_ruin.png",
+   "w": 48,
+   "h": 29
+  },
+  "room_bikupa_sketch": {
+   "file": "abbey/room_bikupa_sketch.png",
+   "w": 48,
+   "h": 29
+  },
+  "room_porthus": {
+   "file": "abbey/room_porthus.png",
+   "w": 44,
+   "h": 64,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_porthus_ruin": {
+   "file": "abbey/room_porthus_ruin.png",
+   "w": 44,
+   "h": 64
+  },
+  "room_porthus_sketch": {
+   "file": "abbey/room_porthus_sketch.png",
+   "w": 44,
+   "h": 64
+  },
+  "room_observatorium": {
+   "file": "abbey/room_observatorium.png",
+   "w": 27,
+   "h": 82,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_observatorium_ruin": {
+   "file": "abbey/room_observatorium_ruin.png",
+   "w": 27,
+   "h": 82
+  },
+  "room_observatorium_sketch": {
+   "file": "abbey/room_observatorium_sketch.png",
+   "w": 27,
+   "h": 82
+  },
+  "room_klocktorn": {
+   "file": "abbey/room_klocktorn.png",
+   "w": 38,
+   "h": 103,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "room_klocktorn_ruin": {
+   "file": "abbey/room_klocktorn_ruin.png",
+   "w": 38,
+   "h": 103
+  },
+  "room_klocktorn_sketch": {
+   "file": "abbey/room_klocktorn_sketch.png",
+   "w": 38,
+   "h": 103
+  },
+  "frame_granit": {
+   "file": "board/frame_granit.png",
+   "w": 40,
+   "h": 40,
+   "slice": 12
+  },
+  "frame_sandsten": {
+   "file": "board/frame_sandsten.png",
+   "w": 40,
+   "h": 40,
+   "slice": 12
+  },
+  "frame_marmor": {
+   "file": "board/frame_marmor.png",
+   "w": 40,
+   "h": 40,
+   "slice": 12
+  },
+  "frame_skiffer": {
+   "file": "board/frame_skiffer.png",
+   "w": 40,
+   "h": 40,
+   "slice": 12
+  },
+  "frame_mossgranit": {
+   "file": "board/frame_mossgranit.png",
+   "w": 40,
+   "h": 40,
+   "slice": 12
+  },
+  "cell": {
+   "file": "board/cell.png",
+   "w": 16,
+   "h": 16,
+   "frames": 5
+  },
+  "shelf": {
+   "file": "board/shelf.png",
+   "w": 32,
+   "h": 24,
+   "slice": 8
+  },
+  "slot_glow": {
+   "file": "board/slot_glow.png",
+   "w": 16,
+   "h": 16
+  }
+ },
+ "fonts": {},
+ "rooms": {
+  "order": [
+   "klocktorn",
+   "observatorium",
+   "bibliotek",
+   "refektorium",
+   "sovsal",
+   "skriptorium",
+   "bageri",
+   "korsgang",
+   "ortagard",
+   "bikupa",
+   "porthus",
+   "kapell"
+  ],
+  "area": [
+   240,
+   150
+  ],
+  "pos": {
+   "kapell": [
+    98,
+    81
+   ],
+   "ortagard": [
+    17,
+    130
+   ],
+   "bibliotek": [
+    66,
+    56
+   ],
+   "refektorium": [
+    134,
+    87
+   ],
+   "skriptorium": [
+    146,
+    112
+   ],
+   "bageri": [
+    17,
+    107
+   ],
+   "sovsal": [
+    17,
+    80
+   ],
+   "korsgang": [
+    58,
+    119
+   ],
+   "bikupa": [
+    141,
+    121
+   ],
+   "porthus": [
+    177,
+    86
+   ],
+   "observatorium": [
+    195,
+    45
+   ],
+   "klocktorn": [
+    102,
+    22
+   ]
+  }
+ }
+}

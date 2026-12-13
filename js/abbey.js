@@ -55,7 +55,7 @@ export const OWLS = [
   { id: 'sparv', name: 'Sparvugglan', streak: 30 },
   { id: 'mastare', name: 'Mästarmuraren', kop: 'kista' },
 ];
-export const owlOpen = (o) => !!save.owls[o.id] || (o.kop && owns(o.kop)) || owns('kista') || (o.streak && gv.best >= o.streak);
+export const owlOpen = (o) => o.id === 'larling' || !!save.owls[o.id] || (o.kop && owns(o.kop)) || owns('kista') || (o.streak && gv.best >= o.streak);
 export const curOwl = () => { const o = OWLS.find((x) => x.id === save.owl); return o && owlOpen(o) ? o : OWLS[0]; };
 // nya ugglor som serien just har låst upp → lista (och de antecknas)
 export function newOwls() {
@@ -80,6 +80,26 @@ export function drawHill(ctx, W, groundY) {
   if (hill) { draw(ctx, 'hill', Math.round((W - hill.w) / 2), groundY - 14); return groundY - 14 + hill.h; }
   ctx.fillStyle = '#5f8f4e'; ctx.beginPath(); ctx.ellipse(W / 2, groundY + 60, W * 0.7, 70, 0, 0, Math.PI * 2); ctx.fill();
   return groundY + 96;
+}
+// ängen under kullen: gröna band som mörknar nedåt med ditherkanter, och tuvor och blommor på fasta platser
+const MEADOW = ['#456c3b', '#3d6236', '#365731', '#2f4b2c', '#29412a', '#233826'];
+export function drawMeadow(ctx, W, y0, H) {
+  y0 = Math.round(y0); if (y0 >= H) return;
+  const band = Math.max(14, Math.ceil((H - y0) / MEADOW.length));
+  MEADOW.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, y0 + i * band, W, band + 1); });
+  for (let i = 1; i < MEADOW.length; i++) {   // dither: rutmönster i två rader över varje bandkant
+    const y = y0 + i * band; ctx.fillStyle = MEADOW[i - 1];
+    for (let x = 0; x < W; x += 2) { ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 1, y + 2, 1, 1); }
+  }
+  let r = 7;
+  const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  for (let k = 0; k < Math.floor(W * (H - y0) / 260); k++) {
+    const x = Math.floor(rnd() * W), y = y0 + 3 + Math.floor(rnd() * (H - y0 - 4)), kind = rnd();
+    const dark = (y - y0) / (H - y0);
+    if (kind < 0.55) { ctx.fillStyle = dark < 0.5 ? '#5f8f4e' : '#456c3b'; ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1); }
+    else if (kind < 0.75) { ctx.fillStyle = dark < 0.5 ? '#83ad61' : '#5f8f4e'; ctx.fillRect(x, y, 3, 1); ctx.fillRect(x + 1, y - 1, 1, 1); }
+    else if (dark < 0.7) { ctx.fillStyle = ['#f4e6c4', '#e3b04b', '#c9a4d6', '#e88a6a'][Math.floor(rnd() * 4)]; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = '#5f8f4e'; ctx.fillRect(x, y + 1, 1, 1); }
+  }
 }
 const AREA = () => assets.rooms?.area || [240, 150];
 // klostret med övre vänstra hörnet i (x,y); opts.mortar (för filmen), opts.focus (rum som lyfts fram), opts.reveal

@@ -27,11 +27,11 @@ export function tw(s, font = 'med') {
   const f = assets.fonts[FONT[font]]; s = String(s);
   if (!f) return s.length * (font === 'big' ? 9 : font === 'small' ? 4 : 6);
   let w = 0;
-  for (const ch of fix(s)) { const g = f.glyphs[ch]; w += (ch === ' ' ? f.space : g ? g[1] : sysW(ch, f)) + 1; }
+  for (const ch of fix(s)) { const g = f.glyphs[ch]; w += ch === ' ' ? f.space : g ? g[1] : sysW(ch, f) + 1; }   // glyfbredden har redan mellanrummet
   return Math.max(0, w - 1);
 }
 // Tecken som pixeltypsnittet saknar (valutatecken i App Stores priser, andra alfabet) ritas med systemets typsnitt.
-const fix = (s) => (s.includes('·') ? s.replaceAll('·', '•') : s);
+const fix = (s) => s;   // typsnitten har · (mittpunkt) sedan grafik C
 const sysFont = (f) => `bold ${f.cap + 2}px -apple-system, 'Segoe UI', sans-serif`;
 const sysCache = new Map(); let sysCtx = null;
 function sysW(ch, f) {
@@ -49,7 +49,7 @@ export function text(ctx, s, x, y, o = {}) {
   const top = y0 - (f.base - f.cap);
   const pass = (color, dx, dy) => {
     const im = tinted(f, color); let xx = x0 + dx;
-    for (const ch of s) { const g = f.glyphs[ch]; if (ch === ' ') { xx += f.space + 1; continue; } if (!g) { ctx.fillStyle = color; ctx.font = sysFont(f); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(ch, xx, y0 + dy + f.cap); xx += sysW(ch, f) + 1; continue; } ctx.drawImage(im, g[0], 0, g[1], f.h, xx, top + dy, g[1], f.h); xx += g[1] + 1; }
+    for (const ch of s) { const g = f.glyphs[ch]; if (ch === ' ') { xx += f.space; continue; } if (!g) { ctx.fillStyle = color; ctx.font = sysFont(f); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(ch, xx, y0 + dy + f.cap); xx += sysW(ch, f) + 1; continue; } ctx.drawImage(im, g[0], 0, g[1], f.h, xx, top + dy, g[1], f.h); xx += g[1]; }
   };
   if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 2], [-1, 2], [1, 2]]) pass(o.outline, dx, dy);
   else if (o.shadow) pass(o.shadow, 0, 1);
@@ -212,8 +212,8 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_stone') {
 export function bar(ctx, x, y, w, v, h = 10, gold = false) {
   x = Math.round(x); y = Math.round(y);
   nine(ctx, 'bar_bg', x, y, w, h, (c, X, Y, W, H) => box(c, X, Y, W, H, C.cream2, C.ink));
-  const f = Math.round((w - 2) * Math.max(0, Math.min(1, v)));
-  if (f >= 4) nine(ctx, gold ? 'bar_fill_gold' : 'bar_fill', x + 1, y, f, h, (c, X, Y, W, H) => { c.fillStyle = gold ? C.gold2 : C.cream; c.fillRect(X, Y + 1, W, H - 2); });
+  const f = Math.round(w * Math.max(0, Math.min(1, v)));   // fyllningen har samma kant som tråget: samma ruta, bredden skalad
+  if (f >= 8) nine(ctx, gold ? 'bar_fill_gold' : 'bar_fill', x, y, f, h, (c, X, Y, W, H) => { c.fillStyle = gold ? C.gold2 : C.cream; c.fillRect(X, Y + 1, W, H - 2); });
 }
 export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;

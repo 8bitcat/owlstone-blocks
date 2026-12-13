@@ -1,4 +1,4 @@
-// Appikonen: Fables assets/logo/icon_1024.png (1024×1024, RGB utan alfa, ritad i 64×64 och förstorad ×16) → appens
+// Appikonen: assets/ui/appicon.png (1024×1024, RGB utan alfa, ritad i 64×64 och förstorad ×16) → appens
 // AppIcon-512@2x.png. Bygg om ikonen med `python tools/pix/c/build.py` först om den ändrats.
 //   node app/tools/ikon.mjs
 import fs from 'fs';
@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SRC = path.join(ROOT, 'assets', 'logo', 'icon_1024.png');
+const SRC = path.join(ROOT, 'assets', 'ui', 'appicon.png');
 const DST = path.join(ROOT, 'app', 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png');
 const b = fs.readFileSync(SRC);
 // PNG-huvudet: bredd, höjd och färgtyp (2 = RGB utan alfa; 6 = RGBA, som Apple inte tar för appikonen)

@@ -22,42 +22,32 @@ const SIZES = {
   iap: { viewport: { width: 414, height: 736 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },   // 1242×2208, köpens granskningsbild
   iphone65: { viewport: { width: 414, height: 896 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
-const BUTIK = process.argv.includes('--butik') ? ['pussel', 'damm', 'lost', 'vaxthus_damm', 'pussel_stor', 'karta'] : null;
+const BUTIK = process.argv.includes('--butik') ? ['drag', 'kombo', 'film', 'dagens', 'kloster'] : null;
 const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'iphone65', 'ipad'] : ['iphone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// spara-läge: stjärnor i de första n banorna i ett rum
-const seed = (page, js) => page.evaluate(async (src) => { const m = await import('/js/state.js'); new Function('save', 'm', src)(m.save, m); m.persist(); }, js);
-const PROGRESS = `save.stars.orangery = Array.from({length: 22}, (_, i) => (i % 4 === 2 ? 2 : 3)); save.wins = 22; save.growth = 63; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1}; save.days = ['a','b','c','d']; save.placed = null; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
-const FAR = `save.stars.orangery = Array.from({length: 60}, () => 3); save.stars.pond = Array.from({length: 40}, () => 3); save.stars.orchid = Array.from({length: 12}, () => 3); save.wins = 112; save.growth = 336; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1,'orchid:0':1}; save.rare=[1,4]; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
-async function solveSome(page, frac) {
-  await page.evaluate((f) => {
-    const sc = window.__ob.G.scene, P = sc.P, T = sc._t; T.skipTut();
-    const idx = [...P.sol].map((c, i) => [c, i]).filter(([c, i]) => c !== '.' && !P.given[i]);
-    const n = Math.floor(idx.length * f);
-    idx.slice(0, n).forEach(([c, i]) => { T.tool = c; if (T.cells[i] !== c) T.tap(i); });
-  }, frac);
+// spara-läge: genomgången klar, en bit in i klostret
+const seed = (page, mortar, film = 99) => page.evaluate(async ([m, f]) => { const st = await import('/js/state.js'); Object.assign(st.save, { mortar: m, film: f, tut: { done: 1 }, cur: null, best: 2140, rounds: 14, days: ['a', 'b', 'c', 'd', 'e'], sessions: 6 }); st.persist(); }, [mortar, film]);
+// en spelplan mitt i en omgång: rad 6 och 7 saknar två stenar, o2 på (2,6) rensar båda
+const BOARD = ['11.2233.', '1..2.33.', '44.....2', '4..1...2', '333.1.22', '..2...4.', '41..2134', '32..4412'];
+async function board(page, tray = ['o2', 'l4b', 'i3v'], score = 1260) {
+  await page.evaluate(([B, tr, sc]) => { const p = window.__ob.play, S = p.S; B.join('').split('').forEach((ch, i) => { S.board[i] = ch === '.' ? 0 : +ch; }); S.tray = tr; S.score = sc; S.combo = 1; }, [BOARD, tray, score]);
 }
+const goPlay = async (page) => { await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('play', { fresh: true }); }); await wait(400); };
 const SCENES = {
-  async forsta(page) { await wait(600); },
-  async forsta2(page) { await page.mouse.click(100, 400); await page.mouse.click(100, 400); await wait(400); },
-  async start(page) { await seed(page, PROGRESS); await page.reload(); await page.waitForFunction(() => window.__ob?.ready); await wait(700); },
-  async pussel(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__ob.G.goto('play', { room: 'orangery', index: 22 })); await wait(300); await solveSome(page, 0.6); await wait(1500); },
-  async pussel_fel(page) { await seed(page, PROGRESS); await page.evaluate(() => { const G = window.__ob.G; G.goto('play', { room: 'orangery', index: 18 }); const sc = G.scene, P = sc.P, T = sc._t; let a = -1; for (let i = 0; i < P.t.length; i++) { if (P.t[i] === 's' && P.t[i + 1] === 's' && (i % P.w) < P.w - 1) { a = i; break; } } T.tool = 'S'; T.tap(a); T.tap(a + 1); }); await wait(1500); },
-  async pussel_stor(page) { await seed(page, FAR); await page.evaluate(() => window.__ob.G.goto('play', { room: 'orchid', index: 55 })); await wait(300); await solveSome(page, 0.5); await wait(1500); },
-  async damm(page) { await seed(page, FAR); await page.evaluate(() => window.__ob.G.goto('play', { room: 'pond', index: 40 })); await wait(300); await solveSome(page, 0.7); await wait(1500); },
-  async lost(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__ob.G.goto('play', { room: 'orangery', index: 22 })); await wait(300); await solveSome(page, 1); await wait(1400); },
-  async lost2(page) { await wait(2600); },
-  async karta(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__ob.G.goto('map')); await wait(400); },
-  async vaxthus(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__ob.G.goto('house')); await wait(9000); },
-  async vaxthus_damm(page) { await seed(page, FAR + 'save.placed = Object.fromEntries(Array.from({length:60},(_, i)=>["x"+i,1]));'); await page.evaluate(async () => { const h = await import('/js/house.js'); const m = await import('/js/state.js'); m.save.placed = Object.fromEntries(h.allItems().map((it) => [it.key, 1])); window.__ob.G.goto('house', 'pond'); }); await wait(1200); },
-  async butik(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__ob.G.goto('start'); window.__ob.G.menus.show('shop'); }); await wait(500); },
-  async gava(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__ob.G.goto('start'); window.__ob.G.menus.show('gift'); }); await wait(500); },
-  async regler(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__ob.G.goto('play', { room: 'orangery', index: 22 }); window.__ob.G.scene._t.skipTut(); window.__ob.G.menus.show('rules', 'F'); }); await wait(500); },
-  async installningar(page) { await page.evaluate(() => { window.__ob.G.goto('start'); window.__ob.G.menus.show('settings'); }); await wait(500); },
-  async flerspel(page) { await page.evaluate(() => { window.__ob.G.goto('start'); window.__ob.G.menus.show('more'); }); await wait(700); },
-  async vanner(page) { await page.evaluate(() => { window.__ob.G.goto('start'); window.__ob.G.menus.show('friends'); }); await wait(1500); },
-  async paus(page) { await page.evaluate(() => { window.__ob.G.goto('play', { room: 'orangery', index: 3 }); window.__ob.G.menus.show('pause'); }); await wait(500); },
+  async drag(page) { await seed(page, 3600); await goPlay(page); await board(page); await page.evaluate((s) => { window.__ob.play.dragTo(0, 2, 6); window.__ob.play.say(s, 'think'); }, lang === 'en' ? 'Hmm. Where will the big block fit?' : 'Hmm. Var får det stora blocket plats?'); await wait(900); },
+  async kombo(page) { await seed(page, 3600); await goPlay(page); await board(page); await page.evaluate(() => window.__ob.play.placeAt(0, 2, 6)); await wait(380); },
+  async film(page) { await seed(page, 2850, 2); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); }); await wait(5200); },
+  async dagens(page) {
+    await seed(page, 3600); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('play', { mode: 'daily' }); }); await wait(400);
+    await page.evaluate(async () => { const p = window.__ob.play, b = await import('/js/blocks.js'); for (let k = 0; k < 4; k++) { const t = p.tray(); let done = false; for (let i = 0; i < t.length && !done; i++) { const s = b.SHAPE[t[i]]; if (!s) continue; for (let y = 7; y >= 0 && !done; y--) for (let x = 0; x < 8 && !done; x++) if (b.canPlace(p.S.board, s, x, y)) { p.placeAt(i, x, y); done = true; } } } });
+    await wait(2600);
+  },
+  async kloster(page) { await seed(page, 9000); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('abbey'); }); await wait(1200); },
+  async stenar(page) { await seed(page, 9000); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('abbey', 1); }); await wait(1000); },
+  async ugglor(page) { await seed(page, 9000); await page.evaluate(async () => { const st = await import('/js/state.js'); st.save.owls = { sno: 1, katt: 1 }; window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('abbey', 2); }); await wait(1000); },
+  async start(page) { await seed(page, 9000); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); }); await wait(1500); },
+  async butik(page) { await seed(page, 3600); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('shop'); }); await wait(1200); },
 };
 
 const srv = await startServer(PORT);

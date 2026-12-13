@@ -37,7 +37,7 @@ const KODTECKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const H = 3600e3, DAG = 24 * H;
 const TYST = 6 * DAG, MELLAN = 4 * DAG, SLUTA = 21 * DAG;
 const EPOK = Date.UTC(2026, 11, 1);           // dag 0 = 2026-12-01
-const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 400 * DAG;
+const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 56 * DAG, GLOM_TOKEN = 28 * DAG;   // integritetssidan: vänner 8 veckor, pushkod 4 veckor
 
 const TEXT = {
   tillbaka: {
@@ -301,6 +301,7 @@ export class Hub extends DurableObject {
   stada(nu) {
     this.sql.exec('DELETE FROM dagens WHERE dag < ?', dagNu(nu) - SPARA_DAGENS);
     this.sql.exec('DELETE FROM spelare WHERE kod IS NULL AND sedd < ?', nu - SLUTA - 7 * DAG);   // lösa pushkoder
+    this.sql.exec('UPDATE spelare SET token = NULL WHERE token IS NOT NULL AND sedd < ?', nu - GLOM_TOKEN);
     const gamla = this.alla('SELECT id FROM spelare WHERE sedd < ? LIMIT 500', nu - GLOM_SPELARE).map((r) => r.id);
     this.tabort(gamla, []);
   }

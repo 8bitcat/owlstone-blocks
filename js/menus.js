@@ -31,7 +31,7 @@ export function makeMenus(G) {
       if (name !== 'over') play('open');
       if (name === 'friends') refreshFriends();
       if (name === 'shop') G.st8Once?.('butik_oppnad');
-      if (name === 'abbey') tab = 0;
+      if (name === 'abbey') tab = typeof a === 'number' ? a : 0;
     },
     hide() { const was = cur; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else G.onMenuClosed?.(was); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
@@ -129,15 +129,16 @@ export function makeMenus(G) {
 
     shop(c) {
       dim(c);
-      const w = PW(), RH = (k) => (k === 'kista' ? 66 : 54), h = 30 + ORDER.reduce((a, k) => a + RH(k), 0) + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close);
+      const w = PW(), RH = (k) => Math.max(48, 22 + 8 * wrap(t(PRODUCTS[k].desc), w - 18 - 86, 'small').length + 6), h = 30 + ORDER.reduce((a, k) => a + RH(k), 0) + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close);
       let yy = p.y;
       for (const k of ORDER) {
         const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'kista', hl = arg === k, rowH = RH(k);
-        nine(c, big ? 'panel_wood' : 'panel_parch', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#956a40' : C.cream; cc.fillRect(X, Y, W2, H2); });
+        nine(c, 'panel_parch', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
+        if (big) { c.strokeStyle = C.gold2; c.lineWidth = 2; c.strokeRect(p.x + 1, yy + 1, p.w - 2, rowH - 6); }
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.gold2; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
         icon(c, pr.icon, p.x + 5, yy + 5);
-        text(c, fit(t(pr.name), p.w - 30), p.x + 24, yy + 6, { color: big ? C.paper : C.ink, shadow: big ? C.warm : null });
-        para(c, t(pr.desc), p.x + 24, yy + 17, p.w - 86, { font: 'small', color: big ? C.cream : C.stone4, lh: 8 });
+        text(c, fit(t(pr.name), p.w - 30), p.x + 24, yy + 6, { color: C.ink });
+        para(c, t(pr.desc), p.x + 24, yy + 17, p.w - 86, { font: 'small', color: C.stone4, lh: 8 });
         const bw = 56;
         if (own) icon(c, 'check', p.x + p.w - 36, yy + rowH - 28);
         else button(c, p.x + p.w - bw - 4, yy + rowH - 30, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), () => doBuy(k), { color: big ? 'gold' : 'moss', font: 'med' });
@@ -254,18 +255,18 @@ export function makeMenus(G) {
       tabs.forEach((s, i) => { const sel = tab === i; nine(c, sel ? 'tab_sel' : 'tab', p.x + i * tbw, p.y, tbw - 2, 18, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.gold : C.stone3; cc.fillRect(X, Y, W2, H2); }); text(c, s, p.x + i * tbw + (tbw - 2) / 2, p.y + 5, { align: 'center', color: C.ink, font: 'small' }); ui.hit(p.x + i * tbw, p.y, tbw - 2, 18, () => { tab = i; }, { sound: 'page' }); });
       const top = p.y + 22, listH = p.h - 22;
       if (tab === 0) {
-        const rh = 24, done = roomsDone(), cr = curRoom(), sc = ui.scroll('rooms', p.x, top, p.w, listH, ROOMS.length * rh);
+        const rh = 36, done = roomsDone(), cr = curRoom(), sc = ui.scroll('rooms', p.x, top, p.w, listH, ROOMS.length * rh);
         ui.clip(c, p.x, top, p.w, listH);
         ROOMS.forEach((r, i) => {
           const yy = top + i * rh - Math.round(sc.y);
           const st = i < done ? 'done' : i === cr ? 'cur' : i === cr + 1 ? 'next' : 'ruin';
           nine(c, st === 'cur' ? 'panel_parch' : 'panel_stone', p.x, yy, p.w, rh - 2, (cc, X, Y, W2, H2) => { cc.fillStyle = st === 'cur' ? C.cream : C.stone3; cc.fillRect(X, Y, W2, H2); });
           const sp = spr('room_' + r.id + (st === 'done' || st === 'cur' ? '' : st === 'next' ? '_sketch' : '_ruin'));
-          if (sp) { const k = Math.min(1, 18 / sp.h, 26 / sp.w); c.drawImage(sp.img, 0, 0, sp.w, sp.h, p.x + 4, yy + 2, Math.round(sp.w * k), Math.round(sp.h * k)); }
-          text(c, `${i + 1}. ${t(r.name)}`, p.x + 34, yy + 4, { color: C.ink, font: 'med' });
+          if (sp) { const k = Math.min(1, 26 / sp.h, 26 / sp.w); c.drawImage(sp.img, 0, 0, sp.w, sp.h, p.x + 5, yy + 4, Math.round(sp.w * k), Math.round(sp.h * k)); }
+          text(c, `${i + 1}. ${t(r.name)}`, p.x + 34, yy + 7, { color: C.ink, font: 'med' });
           const sub = st === 'done' ? t('Klart') : st === 'cur' ? t('{0} % · {1} murbruk kvar', roomPct(i), Math.max(0, Math.ceil(r.cost * (1 - roomFrac(i))))) : st === 'next' ? t('Nästa (skiss)') : t('Ruin');
-          text(c, sub, p.x + 34, yy + 14, { font: 'small', color: st === 'cur' ? C.moss3 : C.stone4 });
-          if (st === 'done') icon(c, 'check', p.x + p.w - 20, yy + 3);
+          text(c, sub, p.x + 34, yy + 19, { font: 'small', color: st === 'cur' ? C.moss3 : C.stone4 });
+          if (st === 'done') icon(c, 'check', p.x + p.w - 22, yy + 9);
         });
         ui.unclip(c);
       } else if (tab === 1) {
@@ -284,7 +285,7 @@ export function makeMenus(G) {
           nine(c, sel ? 'panel_parch' : 'panel_stone', bx, by, bw, 50, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.cream : C.stone3; cc.fillRect(X, Y, W2, H2); });
           if (spr('owl_' + o.id)) { if (!open) c.globalAlpha = 0.3; drawFoot(c, 'owl_' + o.id, bx + 18, by + 40, animFrame('owl_' + o.id, 'idle', time + i)); c.globalAlpha = 1; }
           text(c, fit(t(o.name), bw - 38, 'small'), bx + 34, by + 10, { font: 'small', color: C.ink });
-          text(c, open ? (sel ? t('Vald') : t('Välj')) : o.streak ? t('{0} dagar i rad', o.streak) : t('I kistan'), bx + 34, by + 22, { font: 'small', color: open ? C.moss3 : C.stone4 });
+          para(c, open ? (sel ? t('Vald') : t('Välj')) : o.streak ? t('{0} dagar i rad', o.streak) : t('I kistan'), bx + 34, by + 21, bw - 38 - (open ? 0 : 12), { font: 'small', lh: 8, color: open ? C.moss3 : C.stone4 });
           if (!open) icon(c, 'lock', bx + bw - 18, by + 30);
           ui.hit(bx, by, bw, 50, () => { if (!open) { if (o.kop) M.show('shop', 'kista'); else M.show('gift'); return; } save.owl = o.id; persist(); play('hoo'); });
         });

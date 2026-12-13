@@ -1,5 +1,5 @@
 // Test mot den driftsatta servern (owlstone.8bitcat.io): provar hela kontraktet med påhittade spelare – hej, vänkod,
-// lägg till/ta bort vän, felen, dagens rabatt, placering, vänlistan, vänpush-planen (via /test/van och /test/dagens, som
+// lägg till/ta bort vän, felen, dagens pussel, placering, vänlistan, vänpush-planen (via /test/van och /test/dagens, som
 // inte skickar något), kom-tillbaka-planen vid olika tider, Apples svar för en påhittad pushkod (BadDeviceToken =
 // nyckeln och JWT:n godtas) och städning. Nyckeln läses ur C:/Users/palss/.secrets/owlstone-test.txt och skrivs aldrig ut.
 //   node server/test.mjs
@@ -49,30 +49,30 @@ try {
   check((await post('/van', { id: A.id, kod: A.kod })).fel === 'egen_kod', 'van: egen kod → egen_kod');
   r = await post('/test/van', { nyckel, id: A.id, kod: C.kod.toLowerCase() });
   check(r.ok && r.van.kod === C.kod && lika(r.van.namn, C.namn) && r.ny === true, 'van: A lägger till C (små bokstäver går bra)');
-  check(r.push.length === 1 && r.push[0].kod === C.kod && r.push[0].text === `${namnText(A.namn, 'sv')} lade till dig som vän i växthuset. 🌱`, `van: C får pushen «${r.push?.[0]?.text}»`);
+  check(r.push.length === 1 && r.push[0].kod === C.kod && r.push[0].text === `${namnText(A.namn, 'sv')} lade till dig som vän i klostret. 🦉`, `van: C får pushen «${r.push?.[0]?.text}»`);
   r = await post('/test/van', { nyckel, id: A.id, kod: C.kod });
   check(r.ok && r.ny === false && r.push.length === 0, 'van: samma vän igen → ok, ingen ny push');
   r = await post('/test/van', { nyckel, id: A.id, kod: B.kod });
   check(r.ok && r.push.length === 0, 'van: A lägger till B, natt hos B → ingen push');
   r = await post('/test/van', { nyckel, id: B.id, kod: C.kod });
-  check(r.ok && r.push.length === 1 && r.push[0].text === `${namnText(B.namn, 'sv')} lade till dig som vän i växthuset. 🌱`, 'van: B lägger till C, pushen på mottagarens språk');
+  check(r.ok && r.push.length === 1 && r.push[0].text === `${namnText(B.namn, 'sv')} lade till dig som vän i klostret. 🦉`, 'van: B lägger till C, pushen på mottagarens språk');
   check((await post('/test/van', { nyckel: 'fel', id: A.id, kod: B.kod })).status === 403, 'fel testnyckel nekas');
 
-  // ---------- dagens rabatt ----------
+  // ---------- dagens pussel ----------
   check((await post('/dagens', { id: A.id, dag: DAG - 2, t: 100, h: 0, s: 3 })).fel === 'dag', 'dagens: för gammal dag nekas');
   check((await post('/dagens', { id: A.id, dag: DAG + 2, t: 100, h: 0, s: 3 })).fel === 'dag', 'dagens: framtida dag nekas');
   check((await post('/dagens', { id: A.id, dag: DAG, t: 3, h: 0, s: 3 })).fel === 'resultat', 'dagens: 3 sekunder nekas');
   check((await post('/dagens', { id: A.id, dag: DAG, t: 100, h: 0, s: 4 })).fel === 'resultat', 'dagens: 4 stjärnor nekas');
   r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG - 1, t: 200, h: 2, s: 2 });
   check(r.ok && r.plats === 1 && r.ny === true, 'dagens: A löser gårdagens, plats 1');
-  check(r.push.length === 1 && r.push[0].kod === C.kod && r.push[0].text === `${namnText(A.namn, 'sv')} löste dagens rabatt på 3:20. Kan du slå det?`, `dagens: bara C får push (natt hos B): «${r.push?.[0]?.text}»`);
+  check(r.push.length === 1 && r.push[0].kod === C.kod && r.push[0].text === `${namnText(A.namn, 'sv')} klarade dagens pussel med 200 block. Kan du slå det?`, `dagens: bara C får push (natt hos B): «${r.push?.[0]?.text}»`);
   r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 95, h: 1, s: 3 });
   check(r.ok && r.plats === 1 && r.push.length === 0, 'dagens: A löser dagens – C har redan fått dagens enda vänpush, natt hos B → ingen push');
   r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 10, h: 0, s: 3 });
   check(r.ok && r.ny === false && r.dagens.t === 95 && r.push.length === 0, 'dagens: bara första resultatet sparas');
   await post('/hej', { id: B.id, lang: 'en', tz: TZ_DAG });   // nu är det dag hos B (pushkoden ligger kvar)
   r = await post('/test/dagens', { nyckel, id: C.id, dag: DAG, t: 60, h: 0, s: 3 });
-  check(r.ok && r.plats === 1 && r.push.length === 1 && r.push[0].kod === B.kod && r.push[0].text === `${namnText(C.namn, 'en')} solved today's bed in 1:00. Can you beat that?`, `dagens: C löser, B får push på engelska (A har löst och saknar pushkod): «${r.push?.[0]?.text}»`);
+  check(r.ok && r.plats === 1 && r.push.length === 1 && r.push[0].kod === B.kod && r.push[0].text === `${namnText(C.namn, 'en')} finished today's puzzle with 60 blocks. Can you beat that?`, `dagens: C löser, B får push på engelska (A har löst och saknar pushkod): «${r.push?.[0]?.text}»`);
   r = await post('/test/dagens', { nyckel, id: B.id, dag: DAG, t: 80, h: 0, s: 3 });
   check(r.ok && r.plats === 2 && r.push.length === 0, 'dagens: B löser på 80 s → plats 2, ingen push (alla vänner har löst)');
   r = await post('/dagens', { id: E.id, dag: DAG, t: 86400, h: 99, s: 1 });

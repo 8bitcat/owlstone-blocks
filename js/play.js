@@ -7,7 +7,7 @@ import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist, dayNo } from './state.js';
 import * as B from './blocks.js';
-import { ROOMS, curRoom, roomPct, roomFrac, roomsDone, allDone, curStone, curOwl, upkeepFrac, upkeepCount } from './abbey.js';
+import { ROOMS, curRoom, roomPct, roomFrac, roomsDone, allDone, curStone, curOwl, upkeepFrac, upkeepCount, drawSky, drawHill, drawMeadow } from './abbey.js';
 import { hasHold, mortarMult, owns } from './kop.js';
 import { SAY, TUTORIAL } from './texts.js';
 import { questEvent } from './quests.js';
@@ -68,17 +68,18 @@ export function makePlay(G, opts = {}) {
   let L = {};
   function layout() {
     const W = ui.W, top = ui.safeT, bot = ui.H - ui.safeB;
-    const bw = 8 * CELL + 2 * FRAME, need = 26 + 40 + bw + 8 + 58 + 30;
+    const bw = 8 * CELL + 2 * FRAME, need = 26 + 40 + bw + 8 + 76 + 30;
     const free = Math.max(0, bot - top - need);
-    const y0 = top + 2 + Math.floor(free * 0.3);
-    L.hudY = top + 2; L.bx = Math.round((W - bw) / 2); L.by = y0 + 26 + 40 + Math.floor(free * 0.1);
+    const y0 = top + 2 + Math.floor(free * 0.38);
+    L.hudY = top + 2; L.bx = Math.round((W - bw) / 2); L.by = y0 + 26 + 40 + Math.floor(free * 0.12);
     L.ix = L.bx + FRAME; L.iy = L.by + FRAME; L.bw = bw;
-    L.ty = L.by + bw + 8 + Math.floor(free * 0.15); L.th = 56;
+    L.ty = L.by + bw + 8 + Math.floor(free * 0.15); L.th = 74;
     const lockW = hold ? 0 : 28, n = 3 + (hold ? 1 : 0);
     const tx0 = 8, tw0 = W - 16 - (daily ? 0 : lockW);
     L.slots = Array.from({ length: n }, (_, i) => ({ x: Math.round(tx0 + i * tw0 / n), y: L.ty, w: Math.round(tw0 / n) - 2, h: L.th, hold: hold && i === 3 }));
     L.lock = !hold && !daily ? { x: W - 8 - lockW, y: L.ty + 6, w: lockW - 2, h: L.th - 12 } : null;
     L.py = L.ty + L.th + 6;
+    L.tc = Math.max(8, Math.min(12, Math.floor((L.slots[0].w - 4) / 5), Math.floor((L.th - 14) / 5)));   // blockens rutstorlek på hyllan
   }
 
   // ---------- att lägga ett block ----------
@@ -193,9 +194,11 @@ export function makePlay(G, opts = {}) {
 
   // ---------- ritning ----------
   function drawStone(c, x, y, v, small = false) {
-    const sz = small ? SMALL : CELL;
-    if (v === B.GOLD) { if (draw(c, small ? 'stone_gold_s' : 'stone_gold', x, y, Math.floor(time * 2 + x * 0.1) % 2)) return; c.fillStyle = C.gold; c.fillRect(x, y, sz, sz); return; }
-    if (draw(c, 'stone_' + stoneId + (small ? '_s' : ''), x, y, (v - 1) % 4)) return;
+    const sz = small ? L.tc : CELL, mini = small && sz <= SMALL;   // hyllan: 8 px-stenarna, eller de stora nedskalade till 12 px
+    const nm = (v === B.GOLD ? 'stone_gold' : 'stone_' + stoneId) + (mini ? '_s' : ''), fr = v === B.GOLD ? Math.floor(time * 2 + x * 0.1) % 2 : (v - 1) % 4;
+    const sp = spr(nm);
+    if (sp) { if (small && !mini) c.drawImage(sp.img, fr * sp.w, 0, sp.w, sp.h, Math.round(x), Math.round(y), sz, sz); else draw(c, nm, x, y, fr); return; }
+    if (v === B.GOLD) { c.fillStyle = C.gold; c.fillRect(x, y, sz, sz); return; }
     const tints = ['#b4bdca', '#8f9bad', '#a99872', '#515e72'];
     c.fillStyle = '#2f3542'; c.fillRect(x, y, sz, sz); c.fillStyle = tints[(v - 1) % 4]; c.fillRect(x + 1, y + 1, sz - 2, sz - 2);
     c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(x + 1, y + 1, sz - 2, 1);
@@ -203,7 +206,7 @@ export function makePlay(G, opts = {}) {
   function drawShape(c, s, x, y, small = false, alpha = 1) {
     if (!s) return;
     c.globalAlpha = alpha;
-    for (const [cx, cy] of s.cells) drawStone(c, x + cx * (small ? SMALL : CELL), y + cy * (small ? SMALL : CELL), 1 + s.tint, small);
+    for (const [cx, cy] of s.cells) drawStone(c, x + cx * (small ? L.tc : CELL), y + cy * (small ? L.tc : CELL), 1 + s.tint, small);
     c.globalAlpha = 1;
   }
   // var hamnar blocket som dras? → { gx, gy, ok }
@@ -225,8 +228,9 @@ export function makePlay(G, opts = {}) {
       time += dt; layout();
       const W = ui.W;
       // bakgrund: kvällshimmel bakom ett mörkt stenvalv
-      c.fillStyle = '#1d1c28'; c.fillRect(0, 0, W, ui.H);
-      if (spr('bg_sky')) { c.globalAlpha = 0.35; draw(c, 'bg_sky', Math.round((W - spr('bg_sky').w) / 2), 0); c.globalAlpha = 1; }
+      drawSky(c, W, ui.H, time);
+      drawMeadow(c, W, drawHill(c, W, L.py + 34), ui.H);   // kullen under hjälpmedlen
+      c.fillStyle = 'rgba(29,28,40,0.38)'; c.fillRect(0, 0, W, ui.H);   // dämpat så att ramen och blocken syns
       // ---------- HUD ----------
       const hy = L.hudY;
       roundButton(c, 6, hy, 'pause', () => G.menus.show('pause'), {});
@@ -278,18 +282,19 @@ export function makePlay(G, opts = {}) {
       drawHoo(c, L.bx + 18, L.by + 6);
       // ---------- hyllan ----------
       if (!draw(c, 'shelf', -100, -100)) { /* bara för att se om den finns */ }
+      nine(c, 'panel_dark', 4, L.ty - 4, W - 8, L.th - 6, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(29,28,40,0.8)'; cc.fillRect(X, Y, W2, H2); });   // mörk botten så att blocken syns mot himlen
       nine(c, 'shelf', 4, L.ty + L.th - 14, W - 8, 16, (cc, X, Y, W2, H2) => { cc.fillStyle = '#704b2d'; cc.fillRect(X, Y, W2, H2); cc.fillStyle = '#956a40'; cc.fillRect(X, Y, W2, 3); });
       L.slots.forEach((sl, i) => {
         if (sl.hold) { nine(c, 'slot', sl.x + 4, sl.y + 2, sl.w - 8, sl.h - 14, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(29,28,40,0.5)'; cc.fillRect(X, Y, W2, H2); }); }
         const s = trayShape(i);
         if (!s || (drag && drag.slot === i)) return;
-        const ok = B.fits(S.board, s), sw = s.w * SMALL, shh = s.h * SMALL;
+        const ok = B.fits(S.board, s), sw = s.w * L.tc, shh = s.h * L.tc;
         drawShape(c, s, Math.round(sl.x + (sl.w - sw) / 2), Math.round(sl.y + (sl.h - 12 - shh) / 2), true, ok ? 1 : 0.35);
       });
       if (hold) {   // nästa block i förväg (Stenhuggarens verktyg)
         const sl = L.slots[3], nx = S.next?.[0] ? shape(S.next[0]) : null;
         text(c, t('Nästa'), sl.x + sl.w / 2, sl.y - 7, { font: 'small', align: 'center', color: C.cream2 });
-        if (nx && !S.hold) { c.globalAlpha = 0.5; drawShape(c, nx, Math.round(sl.x + (sl.w - nx.w * SMALL) / 2), Math.round(sl.y + (sl.h - 12 - nx.h * SMALL) / 2), true); c.globalAlpha = 1; }
+        if (nx && !S.hold) { c.globalAlpha = 0.5; drawShape(c, nx, Math.round(sl.x + (sl.w - nx.w * L.tc) / 2), Math.round(sl.y + (sl.h - 12 - nx.h * L.tc) / 2), true); c.globalAlpha = 1; }
       }
       if (L.lock) {   // låst fjärde fack → butiken med verktyget markerat
         const k = L.lock;
@@ -385,6 +390,9 @@ export function makePlay(G, opts = {}) {
     if (s) { drawFoot(c, 'owl_hoo', x, y, animFrame('owl_hoo', anim, time - (anim === 'idle' || anim === 'talk' ? 0 : hoo.t0), anim === 'cheer' || anim === 'hoot')); return; }
     c.fillStyle = '#8c6743'; c.fillRect(x - 10, y - 26, 20, 24); c.fillStyle = '#f7d57f'; c.fillRect(x - 7, y - 20, 5, 5); c.fillRect(x + 2, y - 20, 5, 5);
   }
-  window.__ob.play = { S, D, placeAt: (i, gx, gy) => placeAt(i, gx, gy), anyFits, finish: () => finish(), layout: () => L, tray: () => S.tray.slice() };
+  window.__ob.play = { S, D, placeAt: (i, gx, gy) => placeAt(i, gx, gy), anyFits, finish: () => finish(), layout: () => L, tray: () => S.tray.slice(),
+    // skärmbilderna: håll block i i luften så att det landar på (gx, gy)
+    dragTo: (i, gx, gy) => { const s = trayShape(i); drag = { slot: i, s, sx: 0, sy: 0, x: L.ix + gx * CELL + (s.w * CELL) / 2, y: L.iy + gy * CELL + s.h * CELL + 22 }; },
+    say: (s, face) => say(s, face, 99) };
   return P;
 }

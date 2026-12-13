@@ -1,0 +1,304 @@
+{
+ "sprites": {
+  "stone_granit": {
+   "file": "sprites/stone_granit.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4
+  },
+  "stone_granit_s": {
+   "file": "sprites/stone_granit_s.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4
+  },
+  "stone_sandsten": {
+   "file": "sprites/stone_sandsten.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4
+  },
+  "stone_sandsten_s": {
+   "file": "sprites/stone_sandsten_s.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4
+  },
+  "stone_marmor": {
+   "file": "sprites/stone_marmor.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4
+  },
+  "stone_marmor_s": {
+   "file": "sprites/stone_marmor_s.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4
+  },
+  "stone_skiffer": {
+   "file": "sprites/stone_skiffer.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4
+  },
+  "stone_skiffer_s": {
+   "file": "sprites/stone_skiffer_s.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4
+  },
+  "stone_mossgranit": {
+   "file": "sprites/stone_mossgranit.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4
+  },
+  "stone_mossgranit_s": {
+   "file": "sprites/stone_mossgranit_s.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4
+  },
+  "stone_gold": {
+   "file": "sprites/stone_gold.png",
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "fps": 2
+  },
+  "stone_gold_s": {
+   "file": "sprites/stone_gold_s.png",
+   "w": 8,
+   "h": 8,
+   "frames": 2,
+   "fps": 2
+  },
+  "fx_dust": {
+   "file": "sprites/fx_dust.png",
+   "w": 16,
+   "h": 16,
+   "frames": 6,
+   "anims": {
+    "crumble": [
+     0,
+     6,
+     14
+    ]
+   }
+  },
+  "fx_spark": {
+   "file": "sprites/fx_spark.png",
+   "w": 9,
+   "h": 9,
+   "frames": 4,
+   "anims": {
+    "twinkle": [
+     0,
+     4,
+     10
+    ]
+   }
+  },
+  "fx_mortar": {
+   "file": "sprites/fx_mortar.png",
+   "w": 8,
+   "h": 8,
+   "frames": 2,
+   "anims": {
+    "fly": [
+     0,
+     2,
+     8
+    ]
+   }
+  },
+  "fx_feather": {
+   "file": "sprites/fx_feather.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4,
+   "anims": {
+    "fall": [
+     0,
+     4,
+     6
+    ]
+   }
+  },
+  "fx_glow": {
+   "file": "sprites/fx_glow.png",
+   "w": 24,
+   "h": 24
+  },
+  "fx_bell": {
+   "file": "sprites/fx_bell.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "anims": {
+    "swing": [
+     0,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_hoo": {
+   "file": "sprites/owl_hoo.png",
+   "w": 32,
+   "h": 40,
+   "frames": 22,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "talk": [
+     4,
+     4,
+     8
+    ],
+    "cheer": [
+     8,
+     6,
+     8
+    ],
+    "think": [
+     14,
+     4,
+     4
+    ],
+    "hoot": [
+     18,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_larling": {
+   "file": "sprites/owl_larling.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_sno": {
+   "file": "sprites/owl_sno.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_katt": {
+   "file": "sprites/owl_katt.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_horn": {
+   "file": "sprites/owl_horn.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_sparv": {
+   "file": "sprites/owl_sparv.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_mastare": {
+   "file": "sprites/owl_mastare.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "owl_fly": {
+   "file": "sprites/owl_fly.png",
+   "w": 20,
+   "h": 16,
+   "frames": 6,
+   "anims": {
+    "fly": [
+     0,
+     6,
+     10
+    ]
+   }
+  }
+ },
+ "fonts": {},
+ "rooms": {}
+}
