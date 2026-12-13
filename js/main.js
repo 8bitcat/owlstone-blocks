@@ -45,7 +45,7 @@ function resize() {
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  S = Math.max(1, Math.floor(Math.min(cw / 206, ch / 330)));
+  S = Math.max(1, Math.floor(Math.min(cw / 206, ch / 360)));   // 360: iPad får 393 punkters höjd (330 gav 344 och trånga menyer)
   ui.S = S; ui.H = Math.ceil(ch / S);
   const fullW = Math.floor(cw / S);
   ui.W = Math.min(fullW, 264);
@@ -149,6 +149,13 @@ function frame(now) {
     else { const w0 = tw(G.flash.s) + 16; nine(ctx, 'panel_dark', (ui.W - w0) >> 1, ui.H - ui.safeB - 26, w0, 17); text(ctx, G.flash.s, ui.W >> 1, ui.H - ui.safeB - 21, { align: 'center', color: C.cream }); }
   }
   ctx.restore();
+  // breda skärmar (iPad): spelet är högst 264 punkter brett – kanterna sträcks ut så att himlen och ängen når hela vägen
+  if (OX > 0) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const R = OX + ui.W * S;
+    ctx.drawImage(canvas, OX, 0, 1, canvas.height, 0, 0, OX, canvas.height);
+    if (R < canvas.width) ctx.drawImage(canvas, R - 1, 0, 1, canvas.height, R, 0, canvas.width - R, canvas.height);
+  }
   // kullens småljud: en uggla då och då på startskärmen
   ambT -= dt; if (ambT <= 0) { ambT = 14 + Math.random() * 20; if (G.sceneName === 'start' && !G.menus.open) play('hoo'); }
   requestAnimationFrame(frame);

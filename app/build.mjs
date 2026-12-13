@@ -36,3 +36,8 @@ if (cdn.length) console.warn(`⚠ spelkoden hämtar från CDN (fungerar inte uta
 const antal = (function n(d) { let k = 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) k += e.isDirectory() ? n(path.join(d, e.name)) : 1; return k; })(WWW);
 const ver = fs.readFileSync(path.join(ROOT, 'js', 'config.js'), 'utf8').match(/VERSION = '([^']+)'/)?.[1];
 console.log(`✓ app/www byggd: ${antal} filer, spelversion ${ver}`);
+// appikonen följer alltid spelets egen (APPLE-FEL C: förlagans ikon fick följa med i Toy Tycoon 1.0)
+{
+  const src = path.join(ROOT, 'assets', 'ui', 'appicon.png'), dst = path.join(ROOT, 'app', 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png');
+  if (fs.existsSync(src) && fs.existsSync(path.dirname(dst))) { fs.copyFileSync(src, dst); console.log('appikon: assets/ui/appicon.png'); }
+}
