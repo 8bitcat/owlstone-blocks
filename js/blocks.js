@@ -135,10 +135,10 @@ function evalBoard(b, goldLeft) {
   }
   return goldLeft * 100 + filled(b) * 1.5 + holes * 4;
 }
-function solve(start, seq) {
+function solve(start, seq, wantPath = false) {
   // strålsökning: tillstånd = bräda + vilka av de tre i omgången som är använda
   const goldOf = (b) => b.reduce((a, v) => a + (v === GOLD ? 1 : 0), 0);
-  let beam = [{ b: start.slice(), used: 0, k: 0, moves: 0, g: goldOf(start) }];
+  let beam = [{ b: start.slice(), used: 0, k: 0, moves: 0, g: goldOf(start), path: [] }];
   for (let step = 0; step < DAILY_MAX; step++) {
     const next = [];
     for (const st of beam) {
@@ -152,18 +152,20 @@ function solve(start, seq) {
           let used = st.used | (1 << j), k = st.k + 1;
           if (used === 7) used = 0;
           const g = st.g - r.gold;
-          if (g === 0) return st.moves + 1;
-          next.push({ b, used, k, moves: st.moves + 1, g, sc: evalBoard(b, g) - r.lines * 3 });
+          if (g === 0) return wantPath ? [...st.path, [j, x, y]] : st.moves + 1;
+          next.push({ b, used, k, moves: st.moves + 1, g, sc: evalBoard(b, g) - r.lines * 3, path: wantPath ? [...st.path, [j, x, y]] : null });
         }
       }
     }
-    if (!next.length) return 0;
+    if (!next.length) return wantPath ? null : 0;
     next.sort((a, c) => a.sc - c.sc);
     beam = []; const seen = new Set();
     for (const n of next) { const key = n.b.join('') + n.used; if (seen.has(key)) continue; seen.add(key); beam.push(n); if (beam.length >= 24) break; }
   }
   return 0;
 }
+// provet: mästarens drag för dagens pussel ([fack 0–2, x, y] per block)
+export const solvePath = (D) => solve(D.board, D.seq, true);
 export function makeDaily(dayNo) {
   for (let tr = 0; tr < 30; tr++) {
     const r = rng(0x0b1 * 1000003 + dayNo * 7919 + tr * 104729);

@@ -87,6 +87,7 @@ export function makeFilm(G, i) {
   const unlock = STONES.find((s) => s.need === i + 1);
   const done = () => { save.film = Math.max(save.film || 0, i + 1); persist(); G.afterFilm(i, unlock); };
   return {
+    done,   // Fortsätt (provet anropar den direkt)
     draw(c, dt) {
       time += dt;
       const W = ui.W, H = ui.H, top = ui.safeT;

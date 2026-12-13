@@ -394,6 +394,11 @@
    "w": 16,
    "h": 16
   },
+  "arrow_d": {
+   "file": "ui/icons/arrow_d.png",
+   "w": 16,
+   "h": 16
+  },
   "chest": {
    "file": "ui/icons/chest.png",
    "w": 16,

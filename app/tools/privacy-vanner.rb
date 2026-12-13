@@ -1,6 +1,6 @@
-# Greenhouse Grid Logic: pushkoden (DEVICE_ID) och resultatet på Dagens rabatt som vänner ser (GAMEPLAY_CONTENT), syfte
+# Owlstone Blocks: pushkoden (DEVICE_ID) och resultatet på Dagens pussel som vänner ser (GAMEPLAY_CONTENT), syfte
 # APP_FUNCTIONALITY, inte kopplat till användaren. Kopia av stats-server/tools/privacy-statistik.rb med andra datatyper.
-#   ruby app/tools/privacy-vanner.rb io.eightbitcat.greenhouse [visa|lagg-till]
+#   ruby app/tools/privacy-vanner.rb io.eightbitcat.owlstone [visa|lagg-till]
 
 
 

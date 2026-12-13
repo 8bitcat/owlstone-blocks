@@ -46,6 +46,8 @@ const SCENES = {
   async kloster(page) { await seed(page, 9000); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('abbey'); }); await wait(1200); },
   async stenar(page) { await seed(page, 9000); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('abbey', 1); }); await wait(1000); },
   async ugglor(page) { await seed(page, 9000); await page.evaluate(async () => { const st = await import('/js/state.js'); st.save.owls = { sno: 1, katt: 1 }; window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('abbey', 2); }); await wait(1000); },
+  async guide(page) { await seed(page, 3600); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('guide'); }); await wait(900); },
+  async guide2(page) { await page.evaluate(() => { window.__ob.G.menus.show('guide'); }); await page.evaluate(() => { for (let i = 0; i < 3; i++) window.__ob.G.menus.hide && 0; }); await wait(300); },
   async start(page) { await seed(page, 9000); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); }); await wait(1500); },
   async butik(page) { await seed(page, 3600); await page.evaluate(() => { window.__ob.G.menus.hide(); window.__ob.G.goto('start'); window.__ob.G.menus.show('shop'); }); await wait(1200); },
 };

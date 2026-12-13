@@ -6,6 +6,14 @@ export const TUTORIAL = [
   { s: 'Fyll en hel rad eller kolumn så hissas stenarna upp och blir murbruk till kapellet.', face: 'think' },
   { s: 'Får inget block plats är omgången slut. Men murbruket du samlat finns kvar!' },
 ];
+// guiden «Så spelar du» (Inställningar): fem steg, med bilder ur spelets egna sprites och knapparnas namn
+export const GUIDE = [
+  { pic: 'drag', s: 'Dra ett stenblock från hyllan in i ramen. Du får tre block i taget.' },
+  { pic: 'rad', s: 'Fyll en hel rad eller kolumn. Stenarna hissas upp och blir murbruk, och flera på en gång ger en kombo.' },
+  { pic: 'hjalp', s: 'Får inget block plats? Mejseln rensar en ruta på 3×3 och byt-blocket ger nya block.' },
+  { pic: 'kloster', s: 'Murbruket bygger klostret rum för rum. Under Kloster ser du rummen, stenarna och ugglorna.' },
+  { pic: 'dagens', s: 'Dagens pussel är samma för alla. Rensa guldstenarna med så få block som möjligt.' },
+];
 // slumpas i spelet (en åt gången, inte för ofta)
 export const SAY = {
   start: ['Dagens stenar är huggna. Sätt igång!', 'Lugnt och fint, lärling. En sten i taget.', 'Klostret blir vackrare för varje rad.', 'Jag har slipat mejseln. Nu kör vi!'],

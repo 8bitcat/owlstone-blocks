@@ -266,6 +266,7 @@ export function makePlay(G, opts = {}) {
       }
       // genomgången: luckan lyser
       if (S.tut === 1 && !drag) for (const x of [3, 4]) glow(c, L.ix + x * CELL, L.iy + 7 * CELL, 0.35 + Math.sin(time * 5) * 0.25);
+      if (S.tut === 1 && !drag && S.tray[0]) { const sl = L.slots[0], bob = Math.round(Math.sin(time * 5) * 2); if (!draw(c, 'arrow_d', sl.x + (sl.w >> 1) - 8, sl.y - 18 + bob)) { c.fillStyle = C.gold2; c.fillRect(sl.x + (sl.w >> 1) - 2, sl.y - 14 + bob, 4, 6); } }   // pilen pekar på blocket att dra
       // skuggan där blocket hamnar
       if (tgt?.ok) { for (const [cx, cy] of drag.s.cells) glow(c, L.ix + (tgt.gx + cx) * CELL, L.iy + (tgt.gy + cy) * CELL, 0.55); drawShape(c, drag.s, L.ix + tgt.gx * CELL, L.iy + tgt.gy * CELL, false, 0.45); }
       // mejselläget: rutan på 3×3 under fingret
@@ -342,6 +343,7 @@ export function makePlay(G, opts = {}) {
           draw(c, 'bubble_tail', bx - 5, by + bh - 9);
           lines.forEach((l, k) => text(c, l, bx + 7, by + 6 + k * 8, { font: 'small', color: C.ink }));
           if (S.tut === 1) ui.hit(bx, by, bw, bh, () => {});   // pratbubblan i genomgången tar inte tryck från ramen
+          if (S.tut === 1) button(c, bx + bw - 62, by - 16, 62, 14, t('Hoppa över'), () => { S.tut = 0; save.tut.done = 1; persist(); hoo.queue = []; hoo.say = null; G.st8Once('intro_hoppad'); }, { color: 'stone', font: 'small' });
         }
       }
     },

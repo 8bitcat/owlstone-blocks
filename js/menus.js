@@ -13,6 +13,7 @@ import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
 import { MORE, moreUrl } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
+import { GUIDE } from './texts.js';
 import { ROOMS, roomsDone, curRoom, roomPct, roomFrac, allDone, STONES, stoneOpen, OWLS, owlOpen, curStone, curOwl, upkeepFrac } from './abbey.js';
 import { todays, questDef, claimQuest } from './quests.js';
 
@@ -20,10 +21,11 @@ const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const rewardText = (r) => [r.chisel ? t('{0} mejsel', r.chisel) : '', r.swap ? t('{0} byt-block', r.swap) : '', r.mortar ? t('{0} murbruk', r.mortar) : ''].filter(Boolean).join(' · ');
 
 export function makeMenus(G) {
-  let cur = null, arg = null, t0 = 0, time = 0, msg = null, busy = false, tab = 0;
+  let cur = null, arg = null, t0 = 0, time = 0, msg = null, busy = false, tab = 0, step = 0;
   const queue = [];
   const M = {
     get open() { return cur; },
+    get arg() { return arg; },   // provet
     show(name, a = null) {
       if (cur && name === 'reward') { queue.push(a); return; }
       if (cur === 'reward' && arg) queue.unshift(arg);   // en belöningsruta som täcks av en annan ruta visas efteråt
@@ -32,6 +34,7 @@ export function makeMenus(G) {
       if (name === 'friends') refreshFriends();
       if (name === 'shop') G.st8Once?.('butik_oppnad');
       if (name === 'abbey') tab = typeof a === 'number' ? a : 0;
+      if (name === 'guide') { step = 0; G.st8Once?.('guide_oppnad'); }
     },
     hide() { const was = cur; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else G.onMenuClosed?.(was); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
@@ -309,6 +312,7 @@ export function makeMenus(G) {
       }
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'parch', font: 'med', ...o }); yy += 24; };
       b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
+      b(t('Så spelar du'), () => M.show('guide'), { icon: 'book' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
       b(t('Återställ köp'), doRestore, { icon: 'restore' });
@@ -316,6 +320,37 @@ export function makeMenus(G) {
       b(t('Börja om från början'), () => M.show('confirm'), { icon: 'trowel', color: 'stone' });
       text(c, 'v' + VERSION, p.x + p.w / 2, yy, { font: 'small', align: 'center', color: C.stone4 });
       msgLine(c, p.x, y + h + 4, p.w);
+    },
+
+    // «Så spelar du»: guiden i fem steg, kan hoppas över och öppnas igen från Inställningar
+    guide(c) {
+      dim(c);
+      const g = GUIDE[step], w = PW(), h = 186, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Så spelar du'), close);
+      const cx = p.x + p.w / 2, py = p.y + 6;
+      const stone = (sx, sy, v = 1) => { if (!draw(c, 'stone_granit', sx, sy, (v - 1) % 4)) { c.fillStyle = C.stone3; c.fillRect(sx, sy, 16, 16); } };
+      if (g.pic === 'drag') {
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) draw(c, 'cell', cx - 6 + i * 16, py + 4 + j * 16, 0);
+        const k = (time * 0.7) % 1, ox = Math.round(cx - 62 + k * 52), oy = Math.round(py + 20 - Math.sin(k * Math.PI) * 14);
+        stone(ox, oy, 2); stone(ox + 16, oy, 2); stone(ox, oy + 16, 2); stone(ox + 16, oy + 16, 2);
+      } else if (g.pic === 'rad') {
+        for (let i = 0; i < 7; i++) { stone(cx - 66 + i * 16, py + 22, 1 + (i % 4)); }
+        const a = 0.35 + Math.sin(time * 8) * 0.25; c.globalAlpha = Math.max(0, a); c.fillStyle = '#ffe7a3'; c.fillRect(cx - 66, py + 22, 112, 16); c.globalAlpha = 1;
+        icon(c, 'arrow_r', cx + 48, py + 22); icon(c, 'mortar', cx + 64 - 8, py + 4);
+      } else if (g.pic === 'hjalp') {
+        icon(c, 'chisel', cx - 30, py + 20); icon(c, 'swap', cx + 14, py + 20);
+        text(c, '3×3', cx - 22, py + 40, { font: 'small', align: 'center', color: C.ink });
+      } else if (g.pic === 'kloster') {
+        const sp = spr('room_kapell'); if (sp) draw(c, 'room_kapell', Math.round(cx - sp.w / 2) - 14, py + 46 - sp.h, Math.floor(time * 2));
+        icon(c, 'abbey', cx + 24, py + 26);
+      } else if (g.pic === 'dagens') {
+        for (let i = 0; i < 3; i++) { if (!draw(c, 'stone_gold', cx - 44 + i * 18, py + 22, Math.floor(time * 2 + i) % 2)) stone(cx - 44 + i * 18, py + 22); }
+        icon(c, 'calendar', cx + 20, py + 22);
+      }
+      para(c, t(g.s), p.x + 4, p.y + 64, p.w - 8, { align: 'center', color: C.ink });
+      GUIDE.forEach((_, i) => { const dx = Math.round(cx - GUIDE.length * 5 + i * 10), dy = p.y + p.h - 40; c.globalAlpha = i === step ? 1 : 0.35; if (!draw(c, 'dot', dx, dy)) { c.fillStyle = C.gold2; c.fillRect(dx, dy, 6, 6); } c.globalAlpha = 1; });
+      const last = step === GUIDE.length - 1, bw = (p.w - 6) >> 1;
+      button(c, p.x, p.y + p.h - 26, bw, 22, last ? t('Stäng') : t('Hoppa över'), close, { color: 'stone', font: 'med' });
+      button(c, p.x + bw + 6, p.y + p.h - 26, bw, 22, last ? t('Spela') : t('Nästa'), () => { if (last) { M.hide(); if (G.sceneName === 'start') G.goto('play', {}); } else step++; }, { color: 'gold', font: 'med', sound: 'page' });
     },
 
     confirm(c) {

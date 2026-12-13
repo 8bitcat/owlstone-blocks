@@ -225,4 +225,12 @@ export const EN = {
   'Återställ köp': 'Restore purchases',
   'Örtagården': 'The Herb Garden',
   'Örtagården grönskar. Nu får vi salvia och timjan.': 'The herb garden is green. Now we have sage and thyme.',
+  "Så spelar du": "How to play",
+  "Hoppa över": "Skip",
+  "Stäng": "Close",
+  "Dra ett stenblock från hyllan in i ramen. Du får tre block i taget.": "Drag a stone block from the shelf into the frame. You get three blocks at a time.",
+  "Fyll en hel rad eller kolumn. Stenarna hissas upp och blir murbruk, och flera på en gång ger en kombo.": "Fill a whole row or column. The stones are hoisted up as mortar, and several at once give a combo.",
+  "Får inget block plats? Mejseln rensar en ruta på 3×3 och byt-blocket ger nya block.": "No block fits? The chisel clears a 3×3 square and the swap gives you new blocks.",
+  "Murbruket bygger klostret rum för rum. Under Kloster ser du rummen, stenarna och ugglorna.": "The mortar builds the abbey room by room. Under Abbey you can see the rooms, stones and owls.",
+  "Dagens pussel är samma för alla. Rensa guldstenarna med så få block som möjligt.": "The Daily Puzzle is the same for everyone. Clear the gold stones with as few blocks as you can.",
 };

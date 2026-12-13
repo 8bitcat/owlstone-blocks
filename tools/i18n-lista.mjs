@@ -31,6 +31,7 @@ export async function collectKeys() {
   // 2a. texts.js (inga beroenden, kan läsas in direkt)
   const T = await import(pathToFileURL(path.join(ROOT, 'js/texts.js')).href);
   for (const st of T.TUTORIAL) add(st.s, find('js/texts.js', st.s));
+  for (const st of T.GUIDE) add(st.s, find('js/texts.js', st.s));
   for (const arr of Object.values(T.SAY)) for (const s0 of arr) add(s0, find('js/texts.js', s0));
   for (const s0 of Object.values(T.ROOM_DONE)) add(s0, find('js/texts.js', s0));
   for (const s0 of T.NOTIS_DAILY) add(s0, find('js/texts.js', s0));

@@ -605,6 +605,7 @@ def build():
     ]
     add('arrow_r', arrow_r)
     add('arrow_l', [r[::-1] for r in arrow_r])
+    add('arrow_d', [''.join(r[x] for r in arrow_r) for x in range(len(arrow_r[0]))])   # nedåtpil = högerpilen transponerad (spelet: pilen mot hyllan i genomgången)
     add('chest', [
         "................",
         "................",
