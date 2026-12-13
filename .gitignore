@@ -1,0 +1,11 @@
+node_modules/
+shots/
+test-results/
+app/www/
+app/out/
+app/ios/App/build/
+*.log
+__pycache__/
+bygg-*.log
+.vscode/
+app/store/*.mp4
