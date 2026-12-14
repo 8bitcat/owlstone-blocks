@@ -148,7 +148,7 @@ export function makeMenus(G) {
         yy += rowH;
       }
       button(c, p.x + 16, yy + 2, p.w - 32, 20, t('Återställ köp'), doRestore, { color: 'parch', icon: 'restore', font: 'med' });
-      para(c, t('Inga annonser och ingen spårning. Allt i klostret går att bygga utan att betala.'), p.x, yy + 26, p.w, { font: 'small', align: 'center', color: C.stone4, lh: 8 });
+      para(c, t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto. Allt i klostret går att bygga utan att betala.'), p.x, yy + 26, p.w, { font: 'small', align: 'center', color: C.stone4, lh: 8 });
       msgLine(c, p.x, y + h + 4, p.w);
     },
 

@@ -16,3 +16,9 @@
 - 2026-12-13 Mästarmurarens kista innehåller också Stenhuggarens verktyg, så att den blir «Allt» överst i butiken (SPELMENYER.md). Den syns alltid i butiken (Apples granskare ska hitta alla köp) men erbjuds i en egen ruta först när tre rum är byggda, som konceptet säger.
 - 2026-12-13 Priser: Lärlingspaket $2.99 (29 kr), Stenhuggarens verktyg $4.99 (49 kr), Mästarmurarens kista $9.99 (99 kr). Apple räknar om till kronor.
 - 2026-12-13 Kategori Games → Puzzle, Casual. Åldersgräns 4+. Språk: svenska och engelska (som de andra spelen), butiksspråk en-US (huvudspråk) och sv. iPhone och iPad, stående.
+- 2026-12-14 Inskicket väntar på bygge 2 med AI-musik och AI-ljud (SPELMENYER: «Alla ljud är gjorda av lokal AI»). Bygge 1 går till TestFlight med syntljuden så att Carl kan prova spelet medan grafikkortets kö (~10 h) arbetar.
+- 2026-12-14 Genomgången kan hoppas över (knappen «Hoppa över» ovanför Hoos pratbubbla) och guiden «Så spelar du» (5 steg) öppnas från Inställningar (appstore.md: guide som kan hoppas över och öppnas igen).
+- 2026-12-14 Servern gallrar vänner efter 8 veckor och pushkoder efter 4 veckor utan användning, som integritetssidan lovar (Greenhouse-förlagan sparade i 400 dagar).
+- 2026-12-14 iPad: skalan räknas mot 360 punkters höjd (gav 344 punkter och trånga menyer på iPad 13"), och kanterna utanför spelets 264 punkter fylls med himlen och ängen.
+- 2026-12-14 Butiksbilderna: dra ett block, kombo, rumsfilmen, dagens pussel och klostrets rum (aldrig startskärmen, APPLE-FEL 2.3.3). Fem per storlek och språk.
+- 2026-12-14 GitHub-repot skapades som 8bitcat (med 8bitcat-kontots token bara för kommandot, utan att byta det aktiva gh-kontot som en annan session använder).

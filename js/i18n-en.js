@@ -101,7 +101,6 @@ export const EN = {
   'Hämtar …': 'Loading …',
   'I appen': 'In the app',
   'I kistan': 'In the chest',
-  'Inga annonser och ingen spårning. Allt i klostret går att bygga utan att betala.': 'No ads and no tracking. The whole abbey can be built without paying.',
   'Inga köp att återställa.': 'No purchases to restore.',
   'Ingen kontakt med servern': 'No contact with the server',
   'Ingen kontakt med servern just nu.': 'No contact with the server right now.',
@@ -233,4 +232,5 @@ export const EN = {
   "Får inget block plats? Mejseln rensar en ruta på 3×3 och byt-blocket ger nya block.": "No block fits? The chisel clears a 3×3 square and the swap gives you new blocks.",
   "Murbruket bygger klostret rum för rum. Under Kloster ser du rummen, stenarna och ugglorna.": "The mortar builds the abbey room by room. Under Abbey you can see the rooms, stones and owls.",
   "Dagens pussel är samma för alla. Rensa guldstenarna med så få block som möjligt.": "The Daily Puzzle is the same for everyone. Clear the gold stones with as few blocks as you can.",
+  'Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto. Allt i klostret går att bygga utan att betala.': 'One-time purchases – no subscriptions. Purchases follow your Apple account. The whole abbey can be built without paying.',
 };

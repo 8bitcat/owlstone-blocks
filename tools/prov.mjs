@@ -77,6 +77,19 @@ await wait(2500);
 const film = await ev(async () => ({ scene: window.__ob.scene, film: (await import('/js/state.js')).save.film, rated: window.__rated }));
 check(film.scene === 'start' && film.rated === 1, `efter filmen: startskärmen och betygsfrågan (${film.scene}, frågad ${film.rated} gång)`);
 
+// ---------- 4b. dagens gåva och serien, med framflyttat datum ----------
+const gift = await ev(async () => {
+  const g = await import('/js/gavor.js'), D = 864e5, t0 = Date.now(), out = [];
+  for (const [d, label] of [[0, 'dag 1'], [1, 'dag 2'], [2, 'dag 3'], [4, 'efter en missad dag']]) {
+    const r = g.claim(t0 + d * D); out.push([label, r?.streak, g.giftReady(t0 + d * D), r?.milestone?.owl || null, !!r?.usedFreeze]);
+  }
+  out.push(['samma dag igen', g.claim(t0 + 4 * D) ? 'gav igen' : 'nej']);
+  return out;
+});
+console.log('  ' + JSON.stringify(gift));
+check(gift[0][1] === 1 && gift[1][1] === 2 && gift[2][1] === 3 && gift[2][3] === 'sno', 'serien: 1, 2, 3 dagar i rad, och snöugglan flyttar in dag 3');
+check(gift[3][1] >= 3 && gift[4][1] === 'nej', `en missad dag: frysskyddet räddar serien (${gift[3][1]}, frysskydd ${gift[3][4]}), och bara en gåva per dag`);
+
 // ---------- 5. statistiken ----------
 await ev(() => window.stats8?.h?.('prov'));
 await wait(2500);
