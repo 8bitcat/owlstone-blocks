@@ -8,6 +8,12 @@ Varje tecken får en tom kolumn till höger, så bredden i manifestet = framflyt
 from lib import *  # noqa
 
 CHARS = ''.join(chr(c) for c in range(32, 127)) + 'ÅÄÖåäöÉéÈèÊêËëÜüÖöÁáÀàÍíÓóÚúÑñÇçØøÆæß' + '•…–—«»’“”€£×★·'
+# 15 språk (en sv de fr es it pt nl nb da fi pl tr id cs): tecknen läggs sist, så att de gamla tecknens platser
+# i remsan inte flyttas. Byggs av grundbokstav + accent (COMPOSE_EXT) eller i extra_glyphs() längst ner.
+EXTRA = ('ÂÃÌÎÏÒÔÕÙÛÝŸŒâãìîïòôõùûýÿœıİ'
+         'ĄĆĘŁŃŚŹŻĞŞČĎĚŇŘŠŤŮŽąćęłńśźżğşčďěňřšťůž'
+         '¿¡„‚‘°')
+CHARS += EXTRA
 
 # ------------------------------------------------------------------ SMALL (versal 5, x-höjd 4) ------
 SMALL = r'''
@@ -2945,6 +2951,49 @@ COMPOSE = {
     'Ø': ('O', 'slash'), 'ø': ('o', 'slash'),
 }
 
+# ---- 15 språk: nya accenter (hake, kort båge, punkt, ring) i samma stil som de gamla ----
+ACC_EXT = {
+    'small': {
+        'U': {'caron': ['#.#', '.#.'], 'breve': ['#..#', '.##.'], 'dot': ['#', '.'], 'ring': ['##', '##']},
+        'L': {'caron': ['#.#', '.#.', '...'], 'breve': ['#..#', '.##.', '....'], 'dot': ['#', '.'],
+              'ring': ['.#.', '#.#', '.#.']},
+    },
+    'med': {
+        'U': {'caron': ['#.#', '.#.'], 'breve': ['#..#', '.##.'], 'dot': ['#', '.'], 'ring': ['.##.', '.##.']},
+        'L': {'caron': ['#.#', '.#.', '...'], 'breve': ['#..#', '.##.', '....'], 'dot': ['#', '.'],
+              'ring': ['.##.', '#..#', '.##.', '....']},
+    },
+    'big': {
+        'U': {'caron': ['##..##', '.####.', '..##..'], 'breve': ['##..##', '.####.'], 'dot': ['##', '##', '..'],
+              'ring': ['.###.', '##.##', '.###.']},
+        'L': {'caron': ['##..##', '.####.', '..##..', '......'], 'breve': ['##..##', '.####.', '......'],
+              'dot': ['##', '##', '..'], 'ring': ['.###.', '##.##', '.###.', '.....']},
+    },
+}
+for _n, _d in ACC_EXT.items():
+    ACC[_n]['U'].update(_d['U'])
+    ACC[_n]['L'].update(_d['L'])
+
+COMPOSE_EXT = {
+    # fr pt it: cirkumflex, tilde, grav, trema
+    'Â': ('A', 'circ'), 'â': ('a', 'circ'), 'Î': ('I', 'circ'), 'î': ('ı', 'circ'), 'Ô': ('O', 'circ'),
+    'ô': ('o', 'circ'), 'Û': ('U', 'circ'), 'û': ('u', 'circ'), 'Ã': ('A', 'tilde'), 'ã': ('a', 'tilde'),
+    'Õ': ('O', 'tilde'), 'õ': ('o', 'tilde'), 'Ì': ('I', 'grave'), 'ì': ('ı', 'grave'), 'Ò': ('O', 'grave'),
+    'ò': ('o', 'grave'), 'Ù': ('U', 'grave'), 'ù': ('u', 'grave'), 'Ï': ('I', 'uml'), 'ï': ('ı', 'uml'),
+    'Ÿ': ('Y', 'uml'), 'ÿ': ('y', 'uml'), 'Ý': ('Y', 'acute'), 'ý': ('y', 'acute'),
+    # pl
+    'Ć': ('C', 'acute'), 'ć': ('c', 'acute'), 'Ń': ('N', 'acute'), 'ń': ('n', 'acute'), 'Ś': ('S', 'acute'),
+    'ś': ('s', 'acute'), 'Ź': ('Z', 'acute'), 'ź': ('z', 'acute'), 'Ż': ('Z', 'dot'), 'ż': ('z', 'dot'),
+    # tr
+    'İ': ('I', 'dot'), 'Ğ': ('G', 'breve'), 'ğ': ('g', 'breve'), 'Ş': ('S', 'ced'), 'ş': ('s', 'ced'),
+    # cs
+    'Č': ('C', 'caron'), 'č': ('c', 'caron'), 'Ď': ('D', 'caron'), 'Ě': ('E', 'caron'), 'ě': ('e', 'caron'),
+    'Ň': ('N', 'caron'), 'ň': ('n', 'caron'), 'Ř': ('R', 'caron'), 'ř': ('r', 'caron'), 'Š': ('S', 'caron'),
+    'š': ('s', 'caron'), 'Ť': ('T', 'caron'), 'Ž': ('Z', 'caron'), 'ž': ('z', 'caron'), 'Ů': ('U', 'ring'),
+    'ů': ('u', 'ring'),
+}
+COMPOSE.update(COMPOSE_EXT)
+
 SPEC = {
     #        cap  x  band desc space lh
     'small': (5, 4, 2, 2, 3, 8),
@@ -2952,6 +3001,85 @@ SPEC = {
     'big':   (11, 8, 3, 4, 5, 15),
 }
 DATA = {'small': SMALL, 'med': MED, 'big': BIG}
+
+# ---- 15 språk: tecken som inte är bokstav + accent ovanför (byggs ur de befintliga glyferna) ----
+OGONEK = {'small': ['#.', '.#'], 'med': ['.#.', '#..', '.##'], 'big': ['.##.', '##..', '.###']}   # högerställd
+# ł Ł: snedstreck genom staven, (dx, dy) från stavens vänstra kolumn och strecket översta rad
+STROKE = {'small': [(1, 0), (-1, 1)], 'med': [(1, 0), (-1, 1)], 'big': [(2, 0), (3, 0), (-2, 1), (-1, 1)]}
+STROKE_Y = {'small': (2, 2), 'med': (3, 3), 'big': (5, 5)}        # (ł, Ł) – lågt, annars läses det som t
+APOS = {'small': ['#', '#'], 'med': ['#', '#'], 'big': ['##', '##', '#.']}   # hake som apostrof: ď ť
+DEGREE = {'small': ['.#.', '#.#', '.#.'], 'med': ['.##.', '#..#', '.##.'], 'big': ['.##.', '#..#', '#..#', '.##.']}
+
+
+def extra_glyphs(name, glyphs):
+    def stem(pts):
+        cnt = {}
+        for (x, _) in pts:
+            cnt[x] = cnt.get(x, 0) + 1
+        best = max(cnt.values())
+        return min(x for x, n in cnt.items() if n >= best - (1 if name == 'big' else 0))
+
+    def add_mark(pts, w, mark, x0, y0):
+        np = set(pts)
+        for j, r in enumerate(mark):
+            for i, c in enumerate(r):
+                if c == '#':
+                    np.add((x0 + i, y0 + j))
+        return np, max(w, x0 + max(len(r) for r in mark))
+
+    def shifted(pts, dx, dy=0):
+        return {(x + dx, y + dy) for (x, y) in pts}
+
+    cap = SPEC[name][0]
+    # ą ę Ą Ę: ogonek under högra kanten
+    for ch, base in (('ą', 'a'), ('ę', 'e'), ('Ą', 'A'), ('Ę', 'E')):
+        pts, w = glyphs[base]
+        m = OGONEK[name]
+        glyphs[ch] = add_mark(pts, w, m, w - len(m[0]), cap)
+    # ł Ł
+    for ch, base, k in (('ł', 'l', 0), ('Ł', 'L', 1)):
+        pts, w = glyphs[base]
+        sx = stem(pts)
+        y0 = STROKE_Y[name][k]
+        need = max(0, -min(sx + dx for dx, _ in STROKE[name]))
+        np = shifted(pts, need)
+        sx += need
+        for dx, dy in STROKE[name]:
+            np.add((sx + dx, y0 + dy))
+        glyphs[ch] = (np, max(w + need, max(x for x, _ in np) + 1))
+    # ď: apostrof efter staven, ť: apostrof över tvärstrecket
+    pts, w = glyphs['d']
+    glyphs['ď'] = add_mark(pts, w, APOS[name], w + 1, min(y for _, y in pts))
+    pts, w = glyphs['t']
+    rows = {}
+    for (x, y) in pts:
+        rows[y] = rows.get(y, 0) + 1
+    bar = max(rows, key=lambda y: (rows[y], -y))
+    sr = max(x for (x, y) in pts if y == min(rows))       # stavens högra kolumn (översta raden)
+    a = APOS[name]
+    glyphs['ť'] = add_mark(pts, w, a, sr + 2, bar - 1 - len(a))
+    # œ Œ: o+e och O+E som delar en stav
+    po, wo = glyphs['o']
+    pe, we = glyphs['e']
+    glyphs['œ'] = (po | shifted(pe, wo - 1), wo - 1 + we)
+    po, wo = glyphs['O']
+    pe, we = glyphs['E']
+    se = stem(pe)
+    glyphs['Œ'] = (po | {(x - se + wo - 1, y) for (x, y) in pe if x >= se}, wo - 1 + we - se)
+    # ¿ ¡: ? och ! vända ett halvt varv i samma ruta
+    for ch, base in (('¿', '?'), ('¡', '!')):
+        pts, w = glyphs[base]
+        t0, t1 = min(y for _, y in pts), max(y for _, y in pts)
+        glyphs[ch] = ({(w - 1 - x, t0 + t1 - y) for (x, y) in pts}, w)
+    # ‘ (’ vänd), „ ‚ (” ’ nere vid baslinjen som kommat)
+    pts, w = glyphs['’']
+    t0, t1 = min(y for _, y in pts), max(y for _, y in pts)
+    glyphs['‘'] = ({(w - 1 - x, t0 + t1 - y) for (x, y) in pts}, w)
+    ctop = min(y for _, y in glyphs[','][0])
+    for ch, base in (('„', '”'), ('‚', '’')):
+        pts, w = glyphs[base]
+        glyphs[ch] = (shifted(pts, 0, ctop - min(y for _, y in pts)), w)
+    glyphs['°'] = add_mark(set(), 0, DEGREE[name], 0, 0)
 
 
 def parse(src):
@@ -2994,13 +3122,15 @@ def build_font(name):
     def place(pts, w, mark, bottom):
         mw = max(len(r) for r in mark)
         ox = (w - mw + (1 if (w - mw) % 2 and name != 'big' else 0)) // 2
+        sh = -ox if ox < 0 else 0          # accenten bredare än bokstaven: flytta bokstaven, inte accenten ut ur rutan
+        ox += sh
         top = bottom - len(mark) + 1
-        np = set(pts)
+        np = {(x + sh, y) for (x, y) in pts}
         for j, r in enumerate(mark):
             for i, c in enumerate(r):
                 if c == '#':
                     np.add((ox + i, top + j))
-        return np, max(w, mw)
+        return np, max(w + sh, ox + mw)
 
     for ch, (base, kind) in COMPOSE.items():
         if ch in glyphs:
@@ -3013,7 +3143,10 @@ def build_font(name):
             row = acc['uml_rows'][0 if upper else 1]
             dot = 2 if name == 'big' else 1
             gap = (1 if w % 2 else 2) if dot == 2 else max(1, w - 2 * dot - (2 if w >= 5 else 0))
-            if dot == 1:
+            sh = 0
+            if dot == 1 and w < 3:            # ï: smalt i, prickarna på var sin sida om staven
+                sh, xs = 1, [0, 2]
+            elif dot == 1:
                 l = 1 if w >= 5 else 0
                 r = w - 1 - l
                 xs = [l, r]
@@ -3021,11 +3154,13 @@ def build_font(name):
                 tot = 4 + gap
                 s = (w - tot) // 2
                 xs = [s, s + 1, s + tot - 2, s + tot - 1]
-            np = set(pts)
+                if s < 0:
+                    sh, xs = -s, [x - s for x in xs]
+            np = {(x + sh, y) for (x, y) in pts}
             for x in xs:
                 for k in range(dot):
                     np.add((x, row + k))
-            glyphs[ch] = (np, w)
+            glyphs[ch] = (np, max(w + sh, max(xs) + 1))
         elif kind == 'ced':
             glyphs[ch] = place(pts, w, acc['ced'], cap + len(acc['ced']) - 1)
         elif kind == 'slash':
@@ -3046,6 +3181,7 @@ def build_font(name):
                 bottom = xtop - 1
             glyphs[ch] = place(pts, w, mark, bottom)
 
+    extra_glyphs(name, glyphs)
     missing = [c for c in CHARS if c != ' ' and c not in glyphs]
     assert not missing, (name, missing)
 

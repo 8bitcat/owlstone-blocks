@@ -146,6 +146,39 @@ def font_preview():
     return im
 
 
+SPRAKPROV = [
+    'Größe Straße · Où ça? Garçon, cœur · ¿Qué? ¡Señor!',
+    'Zażółć gęślą jaźń · ŁÓDŹ ŻÓŁW · Pijamalı şoför',
+    'Příliš žluťoučký kůň úpěl ďábelské ódy · DŮM ŤUK',
+    'İSTANBUL ĞÜŞÇ · Ærø Øl · não, maçã · „Hoo“ ‚à‘ 5°',
+    'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØŒÙÚÛÜÝŸ',
+    'àáâãäåæçèéêëìíîïñòóôõöøœùúûüýÿß',
+    'ĄĆĘŁŃŚŹŻĞİŞČĎĚŇŘŠŤŮŽ ąćęłńśźżğışčďěňřšťůž',
+]
+
+
+def sprak_preview():
+    """Tecknen för de 15 språken i alla tre typsnitten, på pergament och stentavla (c_fonts_sprak)."""
+    W = 440
+    rows = []
+    for f in ('big', 'med', 'small'):
+        for s in SPRAKPROV:
+            rows.append((f, s))
+    lh = {'big': 17, 'med': 12, 'small': 10}
+    H = sum(lh[f] for f, _ in rows) + 20
+    im = new(W, H * 2)
+    for k, (bg, col, ol) in enumerate((('panel_parch', 'ink', None), ('panel_stone', 'y2', 'ink'))):
+        im.alpha_composite(nine_s(bg, W, H), (0, k * H))
+        y = k * H + 10
+        for f, s in rows:
+            if ol:
+                text_ol(im, f, s, 10, y, col, ol)
+            else:
+                fonts.draw_text(im, f, s, 10, y, col)
+            y += lh[f]
+    return im
+
+
 def icon_sheet(ic):
     names = list(ic)
     cols = 12
@@ -164,6 +197,7 @@ def icon_sheet(ic):
 def all_previews(ic):
     save_prev(menu_mock(ic), 'c_menu_mock', 3)
     save_prev(font_preview(), 'c_fonts', 3)
+    save_prev(sprak_preview(), 'c_fonts_sprak', 3)
     save_prev(icon_sheet(ic), 'c_icons', 4)
     lg = panels and None
     import logo as L
