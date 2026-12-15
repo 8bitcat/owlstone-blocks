@@ -4,7 +4,7 @@
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, dim, para, paraH, wrap, icon, fit } from './ui.js';
 import { draw, drawFoot, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
-import { t, LANG, setLang } from './i18n.js';
+import { t, LANG, LANGS, langName, setLang } from './i18n.js';
 import { save, persist, resetSave, dayNo, dailyDone } from './state.js';
 import { PRODUCTS, ORDER, owns, mortarMult } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
@@ -311,7 +311,7 @@ export function makeMenus(G) {
         yy += 24;
       }
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'parch', font: 'med', ...o }); yy += 24; };
-      b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
+      b(langName(), () => M.show('lang'), { icon: 'globe' });
       b(t('Så spelar du'), () => M.show('guide'), { icon: 'book' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
@@ -320,6 +320,18 @@ export function makeMenus(G) {
       b(t('Börja om från början'), () => M.show('confirm'), { icon: 'trowel', color: 'stone' });
       text(c, 'v' + VERSION, p.x + p.w / 2, yy, { font: 'small', align: 'center', color: C.stone4 });
       msgLine(c, p.x, y + h + 4, p.w);
+    },
+
+    // språkvalet (15 språk): två spalter med stenknappar, valt språk i guld. Krysset går tillbaka till Inställningar.
+    lang(c) {
+      dim(c);
+      const cols = 2, rh = 24, rows = Math.ceil(LANGS.length / cols), w = PW(), h = 34 + rows * rh, [x, y] = center(w, h);
+      const p = panel(c, x, y, w, h, t('Språk'), () => { play('close'); M.show('settings'); });
+      const bw = Math.floor((p.w - 4 - (cols - 1) * 4) / cols);
+      LANGS.forEach(([id, name], i) => {
+        const bx = p.x + 2 + (i % cols) * (bw + 4), by = p.y + 2 + Math.floor(i / cols) * rh, cur = id === LANG;
+        button(c, bx, by, bw, 20, fit(name, bw - 10), () => { if (cur) M.show('settings'); else setLang(id); }, { color: cur ? 'gold' : 'parch', font: 'med' });
+      });
     },
 
     // «Så spelar du»: guiden i fem steg, kan hoppas över och öppnas igen från Inställningar

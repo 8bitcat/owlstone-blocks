@@ -107,6 +107,7 @@ export const EN = {
   'Inget block får plats. Använd ett hjälpmedel en gång och fortsätt bygga?': 'No block fits. Use a helper once and keep building?',
   'Inget block får plats. Försök igen: brädan och blocken är desamma.': 'No block fits. Try again: the board and the blocks stay the same.',
   'Inställningar': 'Settings',
+  'Språk': 'Language',
   'Inte nu': 'Not now',
   'Integritet och support': 'Privacy and support',
   'Ja tack': 'Yes please',
