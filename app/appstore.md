@@ -36,7 +36,13 @@ Granit, sandsten, marmor, skiffer och mossig granit ger ramen nytt utseende när
 RÄTTVIST OCH LUGNT
 Bland tre block finns alltid minst ett som får plats. Mejseln rensar en ruta på 3×3 och byt-blocket ger nya block när det blir trångt. Ingen reklam, inget konto.
 
-Frivilliga köp ger hjälpmedel, ett fjärde blockfack och dubbelt murbruk. Hela klostret och Dagens pussel går att klara utan att betala. Svenska och engelska.
+VINTERLJUS I KLOSTRET
+Från 18 december till 6 januari ligger snön på kullen. Varje dag väntar ett vinterpussel med isstenar och en gåva, och den som håller ut i fem dagar får Vinterugglan.
+
+GAME CENTER
+Topplistor och prestationer – för bästa omgången, de största kombona och varje färdigt rum.
+
+Frivilliga köp ger hjälpmedel, ett fjärde blockfack och dubbelt murbruk. Hela klostret och Dagens pussel går att klara utan att betala. Spelet finns på 15 språk.
 
 Gjort av 8bitcat.
 ```

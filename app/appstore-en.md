@@ -36,7 +36,13 @@ Granite, sandstone, marble, slate and mossy granite give the frame a new look as
 FAIR AND CALM
 Every set of three always has at least one block that fits. A chisel clears a 3×3 square and a swap gives you new blocks when it gets tight. No ads, no account.
 
-Optional purchases add helpers, a fourth block slot and double mortar. The whole abbey and the Daily Puzzle can be finished without paying. English and Swedish.
+WINTER LIGHTS AT THE ABBEY
+From December 18 to January 6 snow covers the hill. Every day brings a winter puzzle with ice stones and a gift, and five days earn you the Winter Owl.
+
+GAME CENTER
+Leaderboards and achievements – for your best round, your biggest combos and every finished room.
+
+Optional purchases add helpers, a fourth block slot and double mortar. The whole abbey and the Daily Puzzle can be finished without paying. Available in 15 languages.
 
 Made by 8bitcat.
 ```
@@ -77,5 +83,11 @@ https://8bitcat.github.io/owlstone-blocks/
 
 7) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID (Analytics) plus Device ID and Gameplay Content (App Functionality: the push token and the Daily Puzzle result friends can see), not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/owlstone-blocks/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a finished room, a new record, a 3-star Daily Puzzle), never from a button; the "Rate the game" button in the settings opens the App Store review page. MORE GAMES in the settings only lists our own apps and opens the App Store.
 
-8) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
+8) Regional differences: none. 15 languages (English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Norwegian, Danish, Finnish, Polish, Turkish, Indonesian, Czech), following the device language; the language can be changed in the settings. Not offered in China mainland.
+
+9) Game Center: sign-in is silent and optional; the game never waits for it. Leaderboards and achievements can be opened from the settings. Nothing else uses the Game Center account.
+
+10) Winter event "Winter Lights at the Abbey" (December 18 – January 6): a daily winter puzzle and a daily gift, shown on the title screen while it runs. It is free and contains nothing to buy.
+
+11) Sound: this version uses the game's own synthesized sound effects. The music and sound effects made for the game are delivered in a later content update (HTML/JS/audio only, see point 7).
 ```
