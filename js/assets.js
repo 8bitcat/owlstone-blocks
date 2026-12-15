@@ -6,7 +6,8 @@ const img = (src) => new Promise((res) => { const i = new Image(); i.onload = ()
 async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
 
 export async function loadAssets() {
-  const ms = await Promise.all(['a', 'b', 'c', 'ai'].map((l) => json(`assets/manifest-${l}.json`)));
+  // v = Vinterljus i klostret (händelsen: snö, lyktor, isstenar, Vinterugglan)
+  const ms = await Promise.all(['a', 'b', 'c', 'ai', 'v'].map((l) => json(`assets/manifest-${l}.json`)));
   const jobs = [];
   ms.forEach((m, mi) => {
     if (!m) return;

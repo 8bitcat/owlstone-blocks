@@ -54,8 +54,9 @@ export const OWLS = [
   { id: 'horn', name: 'Hornugglan', streak: 14 },
   { id: 'sparv', name: 'Sparvugglan', streak: 30 },
   { id: 'mastare', name: 'Mästarmuraren', kop: 'kista' },
+  { id: 'vinter', name: 'Vinterugglan', fest: true },   // Vinterljus i klostret: fem tända lyktor (vinter.js)
 ];
-export const owlOpen = (o) => o.id === 'larling' || !!save.owls[o.id] || (o.kop && owns(o.kop)) || owns('kista') || (o.streak && gv.best >= o.streak);
+export const owlOpen = (o) => o.id === 'larling' || (o.fest && (!!save.owls[o.id] || owns('kista'))) || (!o.fest && (!!save.owls[o.id] || (o.kop && owns(o.kop)) || owns('kista') || (o.streak && gv.best >= o.streak)));
 export const curOwl = () => { const o = OWLS.find((x) => x.id === save.owl); return o && owlOpen(o) ? o : OWLS[0]; };
 // nya ugglor som serien just har låst upp → lista (och de antecknas)
 export function newOwls() {
@@ -66,6 +67,9 @@ export function newOwls() {
 }
 
 // ---------- ritningen ----------
+// vinter = Vinterljus i klostret pågår: snö på kullen, ängen och rummen (scenerna sätter den varje bildruta)
+let winter = false;
+export const setWinter = (on) => { winter = !!on; };
 const SKY_FALL = ['#403d6c', '#665f92', '#a07fac', '#dc8f8d', '#f6b88c', '#ffdca6'];
 export function drawSky(ctx, W, H, t, night = false) {
   const ai = assets.sprites[night ? 'ai_sky_night' : 'ai_sky'];
@@ -75,16 +79,19 @@ export function drawSky(ctx, W, H, t, night = false) {
   SKY_FALL.forEach((c, i) => { ctx.fillStyle = night ? ['#171c33', '#262f50', '#38466f', '#52639a', '#52639a', '#52639a'][i] : c; ctx.fillRect(0, i * band, W, band + 1); });
 }
 export function drawHill(ctx, W, groundY) {
-  const hills = spr('bg_hills'), hill = spr('hill');
-  if (hills) draw(ctx, 'bg_hills', Math.round((W - hills.w) / 2), groundY - hills.h + 30);
-  if (hill) { draw(ctx, 'hill', Math.round((W - hill.w) / 2), groundY - 14); return groundY - 14 + hill.h; }
+  const hn = winter && spr('bg_hills_w') ? 'bg_hills_w' : 'bg_hills', kn = winter && spr('hill_w') ? 'hill_w' : 'hill';
+  const hills = spr(hn), hill = spr(kn);
+  if (hills) draw(ctx, hn, Math.round((W - hills.w) / 2), groundY - hills.h + 30);
+  if (hill) { draw(ctx, kn, Math.round((W - hill.w) / 2), groundY - 14); return groundY - 14 + hill.h; }
   ctx.fillStyle = '#5f8f4e'; ctx.beginPath(); ctx.ellipse(W / 2, groundY + 60, W * 0.7, 70, 0, 0, Math.PI * 2); ctx.fill();
   return groundY + 96;
 }
 // ängen under kullen: gröna band som mörknar nedåt med ditherkanter, och tuvor och blommor på fasta platser
 const MEADOW = ['#456c3b', '#3d6236', '#365731', '#2f4b2c', '#29412a', '#233826'];
+const MEADOW_W = ['#b4bdca', '#a2acbc', '#8f9bad', '#7d899d', '#6b7a8f', '#5e6c81'];   // snötäckt äng i kvällsljus
 export function drawMeadow(ctx, W, y0, H) {
   y0 = Math.round(y0); if (y0 >= H) return;
+  if (winter) return drawSnowField(ctx, W, y0, H);
   const band = Math.max(14, Math.ceil((H - y0) / MEADOW.length));
   MEADOW.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, y0 + i * band, W, band + 1); });
   for (let i = 1; i < MEADOW.length; i++) {   // dither: rutmönster i två rader över varje bandkant
@@ -101,6 +108,22 @@ export function drawMeadow(ctx, W, y0, H) {
     else if (dark < 0.7) { ctx.fillStyle = ['#f4e6c4', '#e3b04b', '#c9a4d6', '#e88a6a'][Math.floor(rnd() * 4)]; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = '#5f8f4e'; ctx.fillRect(x, y + 1, 1, 1); }
   }
 }
+function drawSnowField(ctx, W, y0, H) {
+  const band = Math.max(14, Math.ceil((H - y0) / MEADOW_W.length));
+  MEADOW_W.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(0, y0 + i * band, W, band + 1); });
+  for (let i = 1; i < MEADOW_W.length; i++) {
+    const y = y0 + i * band; ctx.fillStyle = MEADOW_W[i - 1];
+    for (let x = 0; x < W; x += 2) { ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 1, y + 2, 1, 1); }
+  }
+  let r = 11;
+  const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  for (let k = 0; k < Math.floor(W * (H - y0) / 300); k++) {
+    const x = Math.floor(rnd() * W), y = y0 + 3 + Math.floor(rnd() * (H - y0 - 4)), kind = rnd();
+    if (kind < 0.6) { ctx.fillStyle = '#dfe4ea'; ctx.fillRect(x, y, 2, 1); }   // drivor som fångar ljuset
+    else if (kind < 0.85) { ctx.fillStyle = '#515e72'; ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 2, y + 1, 1, 1); }   // strån genom snön
+    else { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1); }
+  }
+}
 const AREA = () => assets.rooms?.area || [240, 150];
 // klostret med övre vänstra hörnet i (x,y); opts.mortar (för filmen), opts.focus (rum som lyfts fram), opts.reveal
 export function drawAbbey(ctx, x, y, t, opts = {}) {
@@ -114,8 +137,8 @@ export function drawAbbey(ctx, x, y, t, opts = {}) {
     const full = spr('room_' + id), ruin = spr('room_' + id + '_ruin'), sk = spr('room_' + id + '_sketch');
     if (!full) { fallbackRoom(ctx, x, y, i, i < done, t); continue; }
     const fr = opts.override?.[id] ?? (i < done ? 1 : i === cur ? roomFrac(i, m) : 0);
-    if (fr >= 1) { draw(ctx, 'room_' + id, px, py, animFrame('room_' + id, 'lit', t + i * 0.37)); continue; }
-    if (ruin) draw(ctx, 'room_' + id + '_ruin', px, py);
+    if (fr >= 1) { draw(ctx, 'room_' + id, px, py, animFrame('room_' + id, 'lit', t + i * 0.37)); if (winter) draw(ctx, 'room_' + id + '_snow', px, py - 2); continue; }
+    if (ruin) { draw(ctx, 'room_' + id + '_ruin', px, py); if (winter && fr === 0) draw(ctx, 'room_' + id + '_ruin_snow', px, py - 2); }
     if (fr > 0) {
       const hh = Math.round(full.h * fr), top = py + full.h - hh;
       ctx.save(); ctx.beginPath(); ctx.rect(px, top, full.w, hh); ctx.clip();

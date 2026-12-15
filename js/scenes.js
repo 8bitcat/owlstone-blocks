@@ -11,6 +11,7 @@ import { questsWaiting } from './quests.js';
 import { owns, mortarMult } from './kop.js';
 import { ROOM_DONE } from './texts.js';
 import { V } from './vanner.js';
+import { festNow, festDaysLeft, festDoneToday, festSeen, drawSnowfall } from './vinter.js';
 
 export function makeStart(G) {
   let time = 0;
@@ -33,11 +34,23 @@ export function makeStart(G) {
       const hy = ground + 34;
       if (spr('owl_hoo')) drawFoot(c, 'owl_hoo', 28, hy, animFrame('owl_hoo', 'idle', time));
       const o = curOwl(); if (spr('owl_' + o.id)) drawFoot(c, 'owl_' + o.id, W - 26, hy, animFrame('owl_' + o.id, 'idle', time + 0.7), true);
+      // Vinterljus i klostret: lyktor på kullen och snöfall (händelsen syns bara under sina datum)
+      const fest = festNow();
+      if (fest) {
+        for (const lx of [Math.round(W / 2) - 26, Math.round(W / 2) + 26]) {   // lyktorna lyser upp stigen
+          c.globalAlpha = 0.35 + 0.08 * Math.sin(time * 5 + lx); draw(c, 'fx_glow', lx - 12, ground - 8); c.globalAlpha = 1;
+          drawFoot(c, 'lantern_post', lx, ground + 30, animFrame('lantern_post', 'lit', time + lx));
+        }
+        drawSnowfall(c, W, H, time);
+        if (!sc.seen) { sc.seen = 1; if (save.tut.done && !G.menus.open && festSeen()) setTimeout(() => { if (!G.menus.open) G.menus.show('fest'); }, 600); }
+      }
       // ---------- överst: serien, gåvan, vänner, inställningar ----------
       const ty = top + 4, n = giftReady() ? streakNow() : gv.streak;
       roundButton(c, 6, ty, 'gift', () => G.menus.show('gift'), { dot: giftReady(), badge: n > 0 ? n : null, badgeColor: C.red2 });
+      if (fest) roundButton(c, 34, ty, 'lantern_on', () => G.menus.show('fest'), { dot: !festDoneToday() });
       roundButton(c, W - 30, ty, 'gear', () => G.menus.show('settings'));
       roundButton(c, W - 58, ty, 'friends', () => G.menus.show('friends'), { dot: (V.lista || []).some((f) => f.inne) });
+      roundButton(c, W - 86, ty, 'trophy', () => G.menus.show('gc'));   // Game Center: topplistor och prestationer
       // ---------- rummets skylt ----------
       const py = ty + 30, pw = Math.min(W - 16, 190), px = Math.round((W - pw) / 2);
       nine(c, 'panel_stone', px, py, pw, 36, (cc, X, Y, W2, H2) => { cc.fillStyle = C.stone3; cc.fillRect(X, Y, W2, H2); });
@@ -58,9 +71,19 @@ export function makeStart(G) {
       // ---------- knapparna ----------
       const by = bot - btnH;
       // erbjudandet (Lärlingspaket i 72 timmar) som en vimpel ovanför Spela
+      // Vinterljus i klostret: vimpeln med nedräkningen ovanför Spela (erbjudandet hamnar ovanför den)
+      let ry = by - 22;
+      if (fest) {
+        const n = festDaysLeft(), s = n <= 1 ? t('Vinterljus · sista dagen') : t('Vinterljus · {0} dagar kvar', n), w = tw(s) + 34, x = (W - w) >> 1, y = ry;
+        nine(c, 'ribbon', x, y, w, 18, (cc, X, Y, W2, H2) => { cc.fillStyle = C.red; cc.fillRect(X, Y, W2, H2); });
+        icon(c, festDoneToday() ? 'snowflake' : 'lantern_on', x + 4, y + 1); text(c, s, x + 22, y + 5, { color: C.paper, shadow: C.red2 });
+        if (!festDoneToday()) { c.fillStyle = Math.floor(time * 3) % 2 ? C.gold2 : C.paper; c.fillRect(x + w - 7, y + 3, 3, 3); }
+        ui.hit(x, y, w, 18, () => G.menus.show('fest'));
+        ry -= 21;
+      }
       const off = save.offers.larling, left = off ? off + 72 * 3600e3 - Date.now() : 0;
       if (left > 0 && !save.offers.larlingKopt) {
-        const s = t('Lärlingspaket · {0} h kvar', Math.ceil(left / 3600e3)), w = tw(s) + 34, x = (W - w) >> 1, y = by - 22;
+        const s = t('Lärlingspaket · {0} h kvar', Math.ceil(left / 3600e3)), w = tw(s) + 34, x = (W - w) >> 1, y = ry;
         nine(c, 'ribbon', x, y, w, 18, (cc, X, Y, W2, H2) => { cc.fillStyle = C.red; cc.fillRect(X, Y, W2, H2); });
         icon(c, 'gift', x + 4, y + 1); text(c, s, x + 22, y + 5, { color: C.paper, shadow: C.red2 });
         ui.hit(x, y, w, 18, () => G.menus.show('offer', 'larling'));

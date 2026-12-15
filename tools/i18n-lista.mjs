@@ -48,6 +48,8 @@ export async function collectKeys() {
   grab('js/abbey.js', new RegExp('\\bname: ' + STR, 'g'));
   grab('js/quests.js', new RegExp('\\bs: ' + STR, 'g'), /const POOL = \[[\s\S]*?\n\];/);
   grab('js/play.js', new RegExp('\\bsay\\(' + STR, 'g'));
+  // Game Center (js/prestationer.js): topplistornas och prestationernas namn och beskrivningar
+  grab('js/prestationer.js', new RegExp('\\b(?:sv|how): ' + STR, 'g'));
   return keys;
 }
 // engelskan som redan står i manifestet (sv → en), som förslag och för jämförelse

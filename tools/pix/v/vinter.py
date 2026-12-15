@@ -158,9 +158,6 @@ def icon_lantern(lit):
     im = new(16, 16)
     L = lantern(0 if lit else -1)
     im.alpha_composite(L, (3, 0))
-    if lit:   # ljussken runt (rena pixlar i ett rutmönster)
-        for (x, y) in [(1, 7), (14, 7), (2, 5), (13, 5), (1, 10), (14, 10)]:
-            px(im, x, y, 'l2')
     return im
 
 

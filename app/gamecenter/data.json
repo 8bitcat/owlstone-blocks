@@ -1,0 +1,360 @@
+{
+ "_om": "Game Center för Owlstone Blocks. Skapas av app/gamecenter/gor-data.mjs ur js/prestationer.js och språkfilerna, läses av app/tools/asc-gamecenter.mjs (koll | allt | version | inskick). id blir vendorIdentifier owlstone.<id> i App Store Connect och i js/gamecenter.js (GC). Bilderna görs av app/gamecenter/gor-bilder.py.",
+ "prefix": "owlstone.",
+ "sprak": [
+  "sv",
+  "en"
+ ],
+ "leaderboards": [
+  {
+   "id": "best_score",
+   "referens": "Bästa omgång",
+   "namn": {
+    "sv": "Bästa omgång",
+    "en": "Best Round"
+   },
+   "format": "INTEGER",
+   "sort": "DESC",
+   "typ": "BEST_SCORE",
+   "min": 1,
+   "max": 999999
+  },
+  {
+   "id": "lines",
+   "referens": "Rader totalt",
+   "namn": {
+    "sv": "Rader totalt",
+    "en": "Total Lines"
+   },
+   "format": "INTEGER",
+   "sort": "DESC",
+   "typ": "BEST_SCORE",
+   "min": 1,
+   "max": 9999999
+  },
+  {
+   "id": "daily",
+   "referens": "Dagens pussel: färst block",
+   "namn": {
+    "sv": "Dagens pussel: färst block",
+    "en": "Daily Puzzle: Fewest Blocks"
+   },
+   "format": "INTEGER",
+   "sort": "ASC",
+   "typ": "BEST_SCORE",
+   "min": 1,
+   "max": 99,
+   "recurring": {
+    "start": "2026-12-16T00:00:00Z",
+    "duration": "P1D",
+    "rule": "FREQ=DAILY;INTERVAL=1"
+   }
+  }
+ ],
+ "achievements": [
+  {
+   "id": "first_line",
+   "referens": "Första raden (first_line)",
+   "poang": 10,
+   "dold": false,
+   "namn": {
+    "sv": "Första raden",
+    "en": "First Line"
+   },
+   "fore": {
+    "sv": "Rensa din första rad",
+    "en": "Clear your first line"
+   },
+   "efter": {
+    "sv": "Rensa din första rad",
+    "en": "Clear your first line"
+   },
+   "bild": "gamecenter/bilder/first_line.png"
+  },
+  {
+   "id": "combo_3",
+   "referens": "Kombo ×3 (combo_3)",
+   "poang": 30,
+   "dold": false,
+   "namn": {
+    "sv": "Kombo ×3",
+    "en": "Combo ×3"
+   },
+   "fore": {
+    "sv": "Gör en kombo i tre drag i rad",
+    "en": "Make a combo three moves in a row"
+   },
+   "efter": {
+    "sv": "Gör en kombo i tre drag i rad",
+    "en": "Make a combo three moves in a row"
+   },
+   "bild": "gamecenter/bilder/combo_3.png"
+  },
+  {
+   "id": "lines_3",
+   "referens": "Tre på en gång (lines_3)",
+   "poang": 40,
+   "dold": false,
+   "namn": {
+    "sv": "Tre på en gång",
+    "en": "Three at Once"
+   },
+   "fore": {
+    "sv": "Rensa tre rader eller kolumner med ett block",
+    "en": "Clear three rows or columns with one block"
+   },
+   "efter": {
+    "sv": "Rensa tre rader eller kolumner med ett block",
+    "en": "Clear three rows or columns with one block"
+   },
+   "bild": "gamecenter/bilder/lines_3.png"
+  },
+  {
+   "id": "score_1000",
+   "referens": "Tusen poäng (score_1000)",
+   "poang": 30,
+   "dold": false,
+   "namn": {
+    "sv": "Tusen poäng",
+    "en": "A Thousand Points"
+   },
+   "fore": {
+    "sv": "Få 1000 poäng i en omgång",
+    "en": "Score 1000 points in one round"
+   },
+   "efter": {
+    "sv": "Få 1000 poäng i en omgång",
+    "en": "Score 1000 points in one round"
+   },
+   "bild": "gamecenter/bilder/score_1000.png"
+  },
+  {
+   "id": "score_3000",
+   "referens": "Mästarmurare (score_3000)",
+   "poang": 60,
+   "dold": false,
+   "namn": {
+    "sv": "Mästarmurare",
+    "en": "Master Mason"
+   },
+   "fore": {
+    "sv": "Få 3000 poäng i en omgång",
+    "en": "Score 3000 points in one round"
+   },
+   "efter": {
+    "sv": "Få 3000 poäng i en omgång",
+    "en": "Score 3000 points in one round"
+   },
+   "bild": "gamecenter/bilder/score_3000.png"
+  },
+  {
+   "id": "room_1",
+   "referens": "Kapellet står (room_1)",
+   "poang": 20,
+   "dold": false,
+   "namn": {
+    "sv": "Kapellet står",
+    "en": "The Chapel Stands"
+   },
+   "fore": {
+    "sv": "Bygg klart det första rummet",
+    "en": "Finish building the first room"
+   },
+   "efter": {
+    "sv": "Bygg klart det första rummet",
+    "en": "Finish building the first room"
+   },
+   "bild": "gamecenter/bilder/room_1.png"
+  },
+  {
+   "id": "room_6",
+   "referens": "Halva klostret (room_6)",
+   "poang": 60,
+   "dold": false,
+   "namn": {
+    "sv": "Halva klostret",
+    "en": "Half the Abbey"
+   },
+   "fore": {
+    "sv": "Bygg klart sex rum",
+    "en": "Finish building six rooms"
+   },
+   "efter": {
+    "sv": "Bygg klart sex rum",
+    "en": "Finish building six rooms"
+   },
+   "bild": "gamecenter/bilder/room_6.png"
+  },
+  {
+   "id": "room_12",
+   "referens": "Hela klostret (room_12)",
+   "poang": 100,
+   "dold": false,
+   "namn": {
+    "sv": "Hela klostret",
+    "en": "The Whole Abbey"
+   },
+   "fore": {
+    "sv": "Bygg klart alla tolv rum",
+    "en": "Finish building all twelve rooms"
+   },
+   "efter": {
+    "sv": "Bygg klart alla tolv rum",
+    "en": "Finish building all twelve rooms"
+   },
+   "bild": "gamecenter/bilder/room_12.png"
+  },
+  {
+   "id": "stones",
+   "referens": "Alla stensorter (stones)",
+   "poang": 60,
+   "dold": false,
+   "namn": {
+    "sv": "Alla stensorter",
+    "en": "Every Kind of Stone"
+   },
+   "fore": {
+    "sv": "Lås upp alla fem stensorter",
+    "en": "Unlock all five stone types"
+   },
+   "efter": {
+    "sv": "Lås upp alla fem stensorter",
+    "en": "Unlock all five stone types"
+   },
+   "bild": "gamecenter/bilder/stones.png"
+  },
+  {
+   "id": "daily_1",
+   "referens": "Dagens pussel (daily_1)",
+   "poang": 20,
+   "dold": false,
+   "namn": {
+    "sv": "Dagens pussel",
+    "en": "Daily Puzzle"
+   },
+   "fore": {
+    "sv": "Klara dagens pussel",
+    "en": "Finish today's puzzle"
+   },
+   "efter": {
+    "sv": "Klara dagens pussel",
+    "en": "Finish today's puzzle"
+   },
+   "bild": "gamecenter/bilder/daily_1.png"
+  },
+  {
+   "id": "daily_master",
+   "referens": "Som mästaren (daily_master)",
+   "poang": 40,
+   "dold": false,
+   "namn": {
+    "sv": "Som mästaren",
+    "en": "Like the Master"
+   },
+   "fore": {
+    "sv": "Klara dagens pussel med lika få block som mästaren",
+    "en": "Solve the Daily Puzzle with as few blocks as the master"
+   },
+   "efter": {
+    "sv": "Klara dagens pussel med lika få block som mästaren",
+    "en": "Solve the Daily Puzzle with as few blocks as the master"
+   },
+   "bild": "gamecenter/bilder/daily_master.png"
+  },
+  {
+   "id": "daily_7",
+   "referens": "En vecka pussel (daily_7)",
+   "poang": 50,
+   "dold": false,
+   "namn": {
+    "sv": "En vecka pussel",
+    "en": "A Week of Puzzles"
+   },
+   "fore": {
+    "sv": "Klara dagens pussel sju olika dagar",
+    "en": "Solve the Daily Puzzle on seven different days"
+   },
+   "efter": {
+    "sv": "Klara dagens pussel sju olika dagar",
+    "en": "Solve the Daily Puzzle on seven different days"
+   },
+   "bild": "gamecenter/bilder/daily_7.png"
+  },
+  {
+   "id": "streak_7",
+   "referens": "En vecka i rad (streak_7)",
+   "poang": 50,
+   "dold": false,
+   "namn": {
+    "sv": "En vecka i rad",
+    "en": "A Week in a Row"
+   },
+   "fore": {
+    "sv": "Öppna klostret sju dagar i rad",
+    "en": "Open the abbey seven days in a row"
+   },
+   "efter": {
+    "sv": "Öppna klostret sju dagar i rad",
+    "en": "Open the abbey seven days in a row"
+   },
+   "bild": "gamecenter/bilder/streak_7.png"
+  },
+  {
+   "id": "streak_30",
+   "referens": "En månad i rad (streak_30)",
+   "poang": 80,
+   "dold": false,
+   "namn": {
+    "sv": "En månad i rad",
+    "en": "A Month in a Row"
+   },
+   "fore": {
+    "sv": "Öppna klostret 30 dagar i rad",
+    "en": "Open the abbey 30 days in a row"
+   },
+   "efter": {
+    "sv": "Öppna klostret 30 dagar i rad",
+    "en": "Open the abbey 30 days in a row"
+   },
+   "bild": "gamecenter/bilder/streak_30.png"
+  },
+  {
+   "id": "friend",
+   "referens": "Första vännen (friend)",
+   "poang": 20,
+   "dold": false,
+   "namn": {
+    "sv": "Första vännen",
+    "en": "First Friend"
+   },
+   "fore": {
+    "sv": "Lägg till en vän med vänkoden",
+    "en": "Add a friend with the friend code"
+   },
+   "efter": {
+    "sv": "Lägg till en vän med vänkoden",
+    "en": "Add a friend with the friend code"
+   },
+   "bild": "gamecenter/bilder/friend.png"
+  },
+  {
+   "id": "winter",
+   "referens": "Vinterljus (winter)",
+   "poang": 50,
+   "dold": false,
+   "namn": {
+    "sv": "Vinterljus",
+    "en": "Winter Lights"
+   },
+   "fore": {
+    "sv": "Tänd fem lyktor under vinterhändelsen",
+    "en": "Light five lanterns during the winter event"
+   },
+   "efter": {
+    "sv": "Tänd fem lyktor under vinterhändelsen",
+    "en": "Light five lanterns during the winter event"
+   },
+   "bild": "gamecenter/bilder/winter.png"
+  }
+ ]
+}

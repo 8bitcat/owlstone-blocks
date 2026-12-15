@@ -11,17 +11,20 @@ import { ROOMS, curRoom, roomPct, roomFrac, roomsDone, allDone, curStone, curOwl
 import { hasHold, mortarMult, owns } from './kop.js';
 import { SAY, TUTORIAL } from './texts.js';
 import { questEvent } from './quests.js';
+import { gcMove, gcRound, gcDaily } from './prestationer.js';
+import { festNow, festDayNo, recordFest, FEST_SEED, drawSnowfall } from './vinter.js';
 
 const CELL = 16, SMALL = 8, FRAME = 12;
 const pickSay = (k) => { const a = SAY[k]; return a[Math.floor(Math.random() * a.length)]; };
 
 export function makePlay(G, opts = {}) {
-  const daily = opts.mode === 'daily';
+  // Vinterpusslet (Vinterljus i klostret) = Dagens pussel med egna frön och isstenar i stället för guldådror
+  const fest = opts.mode === 'vinter', daily = opts.mode === 'daily' || fest, again = { mode: fest ? 'vinter' : 'daily' };
   const stone = curStone(), stoneId = stone.id;
   const r = B.rng(daily ? 1 : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
   // ---------- läget ----------
   let S;
-  const D = daily ? B.makeDaily(opts.day ?? dayNo()) : null;
+  const D = daily ? B.makeDaily(fest ? FEST_SEED + festDayNo() : opts.day ?? dayNo()) : null;
   const fresh = () => ({ board: B.empty(), tray: [], hold: null, next: null, score: 0, combo: 0, since: 9, placed: 0, lines: 0, rescued: false, big: 0, multi: 0, k: 0, used: 0, seed: 0, tut: 0, bestAtStart: save.best });
   if (daily) { S = fresh(); S.board = D.board.slice(); }
   else if (save.cur && !opts.fresh) { S = { ...fresh(), ...save.cur }; S.board = save.cur.board.slice(); }
@@ -38,7 +41,9 @@ export function makePlay(G, opts = {}) {
   const shape = (id) => (id ? B.SHAPE[id] : null);
   function refill() {
     if (daily) {
-      const set = D.seq.slice(S.k, S.k + 3).map((s) => s.id); S.k += 3; S.tray = set; return;
+      let set = D.seq.slice(S.k, S.k + 3).map((s) => s.id); S.k += 3;
+      if (fest && set.length < 3) set = B.deal(S.board, r).map((s) => s.id);   // vinterpusslet: blocken tar aldrig slut, bara platsen
+      S.tray = set; return;
     }
     let set = S.next ? S.next.map(shape) : B.deal(S.board, r);
     if (!set.some((s) => B.fits(S.board, s))) set = [set[0], ...B.deal(S.board, r).slice(1)];
@@ -60,6 +65,7 @@ export function makePlay(G, opts = {}) {
   setTimeout(() => { if (!over && !anyFits()) stuck(); }, 400);
   const say = (s, face = 'talk', dur = 3.2) => { hoo.say = t(s); hoo.sayT = time + dur; hoo.anim = face; hoo.t0 = time; play('hoo'); };
   if (S.tut === 1) { hoo.queue = TUTORIAL.slice(); const f = hoo.queue.shift(); say(f.s, f.face || 'talk', 99); }
+  else if (fest) say('Rensa alla isstenar! Då tänds en lykta och du får dagens vintergåva.', 'think', 4);
   else if (daily) say('Rensa alla guldådrade stenar med så få block som möjligt!', 'think', 4);
   else if (Math.random() < 0.6) say(pickSay('start'), 'talk', 3);
   music(Math.random() < 0.5 ? 'spel' : 'spel2');
@@ -128,6 +134,7 @@ export function makePlay(G, opts = {}) {
     } else S.since++;
     addScore(B.scoreFor(s.n, res.lines, res.lines ? S.combo : 0), cx, cy);
     questEvent({ lines: res.lines, multi: res.lines >= 2 ? 1 : 0, combo: res.lines ? S.combo : 0, placed: 1, big: s.n >= 5 ? 1 : 0 });
+    if (!daily) gcMove({ lines: res.lines, combo: res.lines ? S.combo : 0 });   // Game Center: första raden, kombo, tre på en gång
     // genomgången: nästa pratbubbla när första raden är rensad
     if (S.tut === 1 && res.lines) { S.tut = 2; save.tut.done = 1; persist(); G.st8Once('intro_klar'); const f = hoo.queue.shift(); if (f) say(f.s, f.face || 'think', 4.5); }
     else if (S.tut === 1 && hoo.queue.length > 2) { const f = hoo.queue.shift(); say(f.s, f.face || 'talk', 99); }
@@ -135,11 +142,11 @@ export function makePlay(G, opts = {}) {
     if (S.tray.every((x) => !x)) refill();
     // trångt: Abbot Hoo funderar
     if (!tightSaid && B.filled(S.board) > 44) { tightSaid = true; if (!hoo.say) say(pickSay('tight'), 'think', 2.6); }
-    if (!anyFits() || (daily && S.k > B.DAILY_MAX && S.tray.every((x) => !x))) stuck();
+    if (!anyFits() || (daily && !fest && S.k > B.DAILY_MAX && S.tray.every((x) => !x))) stuck();
     store();
   }
   function stuck() {
-    if (daily) { over = true; play('over'); G.menus.show('dailyfail', { used: S.used, par: D.par, retry: () => G.goto('play', { mode: 'daily' }) }); return; }
+    if (daily) { over = true; play('over'); G.menus.show('dailyfail', { used: S.used, par: D.par, retry: () => G.goto('play', again) }); return; }
     if (!S.rescued) { G.menus.show('rescue', { chisel: () => { S.rescued = true; startChisel(true); }, swap: () => { S.rescued = true; doSwap(true); }, end: () => finish() }); return; }
     finish();
   }
@@ -151,6 +158,7 @@ export function makePlay(G, opts = {}) {
     save.best = Math.max(save.best, S.score); save.rounds++; save.lines += S.lines; save.placed += S.placed; save.cur = null;
     persist();
     questEvent({ rounds: 1, score: S.score });
+    gcRound();   // Game Center: bästa omgång, rader totalt, rum och poängprestationer
     if (save.rounds === 1) G.st8('forsta_vinst');
     if (save.rounds === 3) G.st8Once('omgang_3');
     // underhållet efter klocktornet: var 3000:e murbruk ger en kista med två mejslar och två byt-block
@@ -161,11 +169,13 @@ export function makePlay(G, opts = {}) {
   }
   function dailyWin() {
     over = true;
+    if (fest) { const used = S.used; G.onFest({ used, par: D.par, stars: B.dailyStars(used, D.par), res: recordFest(festDayNo()) }); return; }
     const used = S.used, stars = B.dailyStars(used, D.par), day = D.day, prev = save.daily[day];
     if (!prev || used < prev.used) save.daily[day] = { used, stars, score: S.score };
     save.mortar += 150;   // klar dagens: extra murbruk till klostret
     persist();
     questEvent({ daily: 1 });
+    gcDaily(used, stars);   // Game Center: dagens topplista (färst block) och pusselprestationerna
     G.onDaily({ used, stars, par: D.par, day, first: !prev, score: S.score, board: D.board });
   }
 
@@ -195,7 +205,7 @@ export function makePlay(G, opts = {}) {
   // ---------- ritning ----------
   function drawStone(c, x, y, v, small = false) {
     const sz = small ? L.tc : CELL, mini = small && sz <= SMALL;   // hyllan: 8 px-stenarna, eller de stora nedskalade till 12 px
-    const nm = (v === B.GOLD ? 'stone_gold' : 'stone_' + stoneId) + (mini ? '_s' : ''), fr = v === B.GOLD ? Math.floor(time * 2 + x * 0.1) % 2 : (v - 1) % 4;
+    const nm = (v === B.GOLD ? (fest ? 'stone_ice' : 'stone_gold') : 'stone_' + stoneId) + (mini ? '_s' : ''), fr = v === B.GOLD ? Math.floor(time * 2 + x * 0.1) % 2 : (v - 1) % 4;
     const sp = spr(nm);
     if (sp) { if (small && !mini) c.drawImage(sp.img, fr * sp.w, 0, sp.w, sp.h, Math.round(x), Math.round(y), sz, sz); else draw(c, nm, x, y, fr); return; }
     if (v === B.GOLD) { c.fillStyle = C.gold; c.fillRect(x, y, sz, sz); return; }
@@ -218,11 +228,12 @@ export function makePlay(G, opts = {}) {
   }
 
   const P = {
-    get spec() { return daily ? { daily: D.day } : {}; },
+    get spec() { return fest ? { fest: D.day } : daily ? { daily: D.day } : {}; },
     get S() { return S; },
     get D() { return D; },
     daily,
-    restart() { if (daily) G.goto('play', { mode: 'daily' }); else { save.cur = null; persist(); G.goto('play', { fresh: true }); } },
+    fest,
+    restart() { if (daily) G.goto('play', again); else { save.cur = null; persist(); G.goto('play', { fresh: true }); } },
     endNow() { if (!daily) finish(); },
     draw(c, dt) {
       time += dt; layout();
@@ -231,14 +242,16 @@ export function makePlay(G, opts = {}) {
       drawSky(c, W, ui.H, time);
       drawMeadow(c, W, drawHill(c, W, L.py + 34), ui.H);   // kullen under hjälpmedlen
       c.fillStyle = 'rgba(29,28,40,0.38)'; c.fillRect(0, 0, W, ui.H);   // dämpat så att ramen och blocken syns
+      const winter = festNow();
+      if (winter) drawSnowfall(c, W, ui.H, time, 0.6);   // Vinterljus: snöfall bakom ramen
       // ---------- HUD ----------
       const hy = L.hudY;
       roundButton(c, 6, hy, 'pause', () => G.menus.show('pause'), {});
       if (daily) {
-        text(c, t('Dagens pussel'), W / 2, hy + 1, { font: 'big', align: 'center', color: C.gold2, shadow: C.ink2 });
+        text(c, fest ? t('Vinterpusslet') : t('Dagens pussel'), W / 2, hy + 1, { font: 'big', align: 'center', color: fest ? C.paper : C.gold2, shadow: C.ink2 });
         const gl = S.board.filter((v) => v === B.GOLD).length;
-        text(c, t('{0} block · mästaren: {1}', S.used, D.par), W / 2, hy + 15, { font: 'small', align: 'center', color: C.cream2 });
-        icon(c, 'star', W - 40, hy + 2); text(c, String(gl), W - 21, hy + 6, { color: C.gold2 });
+        text(c, fest ? t('{0} block', S.used) : t('{0} block · mästaren: {1}', S.used, D.par), W / 2, hy + 15, { font: 'small', align: 'center', color: C.cream2 });
+        icon(c, fest ? 'snowflake' : 'star', W - 40, hy + 2); text(c, String(gl), W - 21, hy + 6, { color: fest ? C.paper : C.gold2 });
       } else {
         text(c, String(S.score), W / 2, hy + 1, { font: 'big', align: 'center', color: C.gold2, shadow: C.ink2 });
         icon(c, 'trophy', W - 54, hy); text(c, String(Math.max(save.best, S.score)), W - 36, hy + 4, { font: 'small', color: C.cream2 });
@@ -255,6 +268,7 @@ export function makePlay(G, opts = {}) {
       const sh = shake > 0 ? Math.round((Math.random() - 0.5) * 2) : 0; shake = Math.max(0, shake - dt);
       c.save(); c.translate(sh, 0);
       nine(c, 'frame_' + stoneId, L.bx, L.by, L.bw, L.bw, (cc, X, Y, W2, H2) => { cc.fillStyle = '#50341f'; cc.fillRect(X, Y, W2, H2); cc.fillStyle = '#956a40'; cc.fillRect(X + 3, Y + 3, W2 - 6, H2 - 6); });
+      if (winter) snowOnFrame(c);
       const tgt = drag ? dropTarget() : null;
       const clr = tgt?.ok ? B.wouldClear(S.board, drag.s, tgt.gx, tgt.gy) : null;
       const glowRow = new Set(clr?.rows || []), glowCol = new Set(clr?.cols || []);
@@ -312,7 +326,7 @@ export function makePlay(G, opts = {}) {
         const oa = apprentice.anim === 'cheer' && time - apprentice.t0 < 1.2 ? 'cheer' : 'idle';
         if (os) drawFoot(c, on, W - 22, by + 24, animFrame(on, oa, time - (oa === 'cheer' ? apprentice.t0 : 0)), true);
       } else {
-        button(c, 8, L.py, 90, 22, t('Börja om'), () => G.goto('play', { mode: 'daily' }), { color: 'stone', icon: 'restore', font: 'med' });
+        button(c, 8, L.py, 90, 22, t('Börja om'), () => G.goto('play', again), { color: 'stone', icon: 'restore', font: 'med' });
       }
       // ---------- det som dras ----------
       if (drag) { const tg = dropTarget(); drawShape(c, drag.s, Math.round(tg.px), Math.round(tg.py), false, 1); }
@@ -382,6 +396,15 @@ export function makePlay(G, opts = {}) {
     c.globalAlpha = Math.max(0, Math.min(1, a));
     if (s) draw(c, 'slot_glow', x, y); else { c.fillStyle = '#f7d57f'; c.fillRect(x, y, CELL, CELL); }
     c.globalAlpha = 1;
+  }
+  // Vinterljus: en snödriva med istappar längs ramens överkant (ändarna rundade)
+  function snowOnFrame(c) {
+    const t0 = spr('frame_snow'), e = spr('frame_snow_end'); if (!t0) return;
+    const y = L.by - 4, x0 = L.bx + 2, w = L.bw - 4;
+    c.save(); c.beginPath(); c.rect(x0, y, w, t0.h); c.clip();
+    for (let x = x0 + (e ? e.w : 0) - 2; x < x0 + w; x += t0.w) draw(c, 'frame_snow', x, y);
+    c.restore();
+    if (e) { draw(c, 'frame_snow_end', x0, y); draw(c, 'frame_snow_end', x0 + w - e.w, y, 0, true); }
   }
   function curStoneIx() { return ['granit', 'sandsten', 'marmor', 'skiffer', 'mossgranit'].indexOf(stoneId); }
   function drawHoo(c, x, y) {

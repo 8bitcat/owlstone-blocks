@@ -16,6 +16,9 @@ import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { GUIDE } from './texts.js';
 import { ROOMS, roomsDone, curRoom, roomPct, roomFrac, allDone, STONES, stoneOpen, OWLS, owlOpen, curStone, curOwl, upkeepFrac } from './abbey.js';
 import { todays, questDef, claimQuest } from './quests.js';
+import { gcShow, gcState } from './gamecenter.js';
+import { PREST, TOPPLISTOR, prestDone, prestCount } from './prestationer.js';
+import { festNow, festDaysLeft, festDoneToday, festLit, festOwl, festGift, FEST_GOAL } from './vinter.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const rewardText = (r) => [r.chisel ? t('{0} mejsel', r.chisel) : '', r.swap ? t('{0} byt-block', r.swap) : '', r.mortar ? t('{0} murbruk', r.mortar) : ''].filter(Boolean).join(' · ');
@@ -35,6 +38,7 @@ export function makeMenus(G) {
       if (name === 'shop') G.st8Once?.('butik_oppnad');
       if (name === 'abbey') tab = typeof a === 'number' ? a : 0;
       if (name === 'guide') { step = 0; G.st8Once?.('guide_oppnad'); }
+      if (name === 'fest') G.st8Once?.('event_start');
     },
     hide() { const was = cur; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else G.onMenuClosed?.(was); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
@@ -250,6 +254,54 @@ export function makeMenus(G) {
       button(c, p.x + 20, p.y + p.h - 24, p.w - 40, 20, t('Till klostret'), () => { M.hide(); G.goto('start'); }, { color: 'slate', font: 'med' });
     },
 
+    // Vinterljus i klostret: dagens vinterpussel, lyktorna (fem = Vinterugglan) och dagens vintergåva
+    fest(c) {
+      dim(c);
+      const w = PW(), h = 212, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Vinterljus i klostret'), close);
+      if (!festNow()) { M.hide(); return; }
+      const n = festDaysLeft(), done = festDoneToday(), lit = festLit(), cx = p.x + p.w / 2;
+      text(c, n <= 1 ? t('Sista dagen!') : t('{0} dagar kvar', n), cx, p.y, { font: 'small', align: 'center', color: C.red2 });
+      para(c, t('Snön har lagt sig över klostret. Rensa isstenarna i dagens vinterpussel: då tänds en lykta och du får en vintergåva.'), p.x, p.y + 11, p.w, { font: 'small', align: 'center', color: C.ink, lh: 8 });
+      // lyktorna: en tänds för varje dag (den senaste gungar)
+      let yy = p.y + 48;
+      for (let i = 0; i < FEST_GOAL; i++) { const on = i < lit, lx = Math.round(cx - FEST_GOAL * 11 + i * 22 + 3), bob = on && i === lit - 1 ? Math.round(Math.sin(time * 3) * 1) : 0; icon(c, on ? 'lantern_on' : 'lantern_off', lx, yy + bob); }
+      yy += 20;
+      text(c, t('{0} av {1} lyktor', lit, FEST_GOAL), cx, yy, { font: 'small', align: 'center', color: C.stone4 });
+      yy += 12;
+      // belöningen: Vinterugglan
+      nine(c, 'panel_parch', p.x, yy, p.w, 38, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
+      if (spr('owl_vinter')) drawFoot(c, 'owl_vinter', p.x + 18, yy + 34, animFrame('owl_vinter', festOwl() ? 'cheer' : 'idle', time));
+      text(c, t('Vinterugglan'), p.x + 36, yy + 7, { color: C.ink });
+      para(c, festOwl() ? t('Bor i klostret! Välj henne under Kloster.') : t('Flyttar in när fem lyktor lyser.'), p.x + 36, yy + 18, p.w - 40, { font: 'small', color: festOwl() ? C.moss3 : C.stone4, lh: 8 });
+      yy += 44;
+      // dagens vintergåva
+      const g = festGift();
+      icon(c, g.chisel ? 'chisel' : g.swap ? 'swap' : 'mortar', p.x + 2, yy - 4);
+      text(c, fit(done ? t('Dagens gåva tagen: {0}', rewardText(g)) : t('Dagens vintergåva: {0}', rewardText(g)), p.w - 22, 'small'), p.x + 21, yy, { font: 'small', color: done ? C.stone4 : C.ink });
+      yy += 16;
+      if (!done) button(c, p.x + 6, yy, p.w - 12, 28, t('Spela vinterpusslet'), () => { M.hide(); G.goto('play', { mode: 'vinter' }); }, { color: 'gold', icon: 'play', font: 'big' });
+      else {
+        text(c, t('Kom tillbaka i morgon för nästa lykta!'), cx, yy + 2, { font: 'small', align: 'center', color: C.stone4 });
+        button(c, p.x + 30, yy + 12, p.w - 60, 20, t('Spela igen'), () => { M.hide(); G.goto('play', { mode: 'vinter' }); }, { color: 'stone', font: 'med' });
+      }
+    },
+
+    festwin(c) {
+      const r = arg, el = time - t0, w = PW(), h = 142, [x, y] = center(w, h), lit = festLit();
+      dim(c, Math.min(0.5, el));
+      const p = panel(c, x, y, w, h, r.res ? t('Lyktan är tänd!') : t('Klart!'), null), cx = p.x + p.w / 2;
+      for (let i = 0; i < FEST_GOAL; i++) {
+        const isNew = r.res && i === lit - 1, on = i < lit && (!isNew || el > 0.5), lx = Math.round(cx - FEST_GOAL * 11 + i * 22 + 3);
+        if (isNew && on && !r.rang) { r.rang = 1; play('candle'); }
+        icon(c, on ? 'lantern_on' : 'lantern_off', lx, p.y + 2 - (isNew && el > 0.5 && el < 0.7 ? 2 : 0));
+      }
+      text(c, t('{0} block', r.used), cx, p.y + 26, { font: 'big', align: 'center', color: C.ink });
+      if (r.res) para(c, t('Dagens vintergåva: {0}', rewardText(r.res.gift)), p.x, p.y + 42, p.w, { font: 'small', align: 'center', color: C.moss3 });
+      else para(c, t('Dagens lykta är redan tänd. Kom tillbaka i morgon!'), p.x, p.y + 42, p.w, { font: 'small', align: 'center', color: C.stone4 });
+      text(c, t('{0} av {1} lyktor', lit, FEST_GOAL), cx, p.y + 62, { font: 'small', align: 'center', color: C.stone4 });
+      button(c, p.x + 10, p.y + 76, p.w - 20, 24, t('Till klostret'), () => { M.hide(); G.goto('start'); }, { color: 'gold', font: 'med' });
+    },
+
     // klostret: rummen, stensorterna och ugglorna
     abbey(c) {
       dim(c);
@@ -283,14 +335,14 @@ export function makeMenus(G) {
           ui.hit(p.x, yy, p.w, 32, () => { if (!open) { M.show('shop', 'kista'); return; } save.stone = s.id; persist(); play('land'); }, { sound: 'click' });
         });
       } else {
-        OWLS.forEach((o, i) => {
+        OWLS.filter((o) => !o.fest || owlOpen(o) || festNow()).forEach((o, i) => {
           const col = i % 2, row = (i / 2) | 0, bw = (p.w - 4) >> 1, bx = p.x + col * (bw + 4), by = top + row * 52, open = owlOpen(o), sel = curOwl().id === o.id;
           nine(c, sel ? 'panel_parch' : 'panel_stone', bx, by, bw, 50, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.cream : C.stone3; cc.fillRect(X, Y, W2, H2); });
           if (spr('owl_' + o.id)) { if (!open) c.globalAlpha = 0.3; drawFoot(c, 'owl_' + o.id, bx + 18, by + 40, animFrame('owl_' + o.id, 'idle', time + i)); c.globalAlpha = 1; }
           text(c, fit(t(o.name), bw - 38, 'small'), bx + 34, by + 10, { font: 'small', color: C.ink });
-          para(c, open ? (sel ? t('Vald') : t('Välj')) : o.streak ? t('{0} dagar i rad', o.streak) : t('I kistan'), bx + 34, by + 21, bw - 38 - (open ? 0 : 12), { font: 'small', lh: 8, color: open ? C.moss3 : C.stone4 });
+          para(c, open ? (sel ? t('Vald') : t('Välj')) : o.streak ? t('{0} dagar i rad', o.streak) : o.fest ? t('Fem lyktor i Vinterljus') : t('I kistan'), bx + 34, by + 21, bw - 38 - (open ? 0 : 12), { font: 'small', lh: 8, color: open ? C.moss3 : C.stone4 });
           if (!open) icon(c, 'lock', bx + bw - 18, by + 30);
-          ui.hit(bx, by, bw, 50, () => { if (!open) { if (o.kop) M.show('shop', 'kista'); else M.show('gift'); return; } save.owl = o.id; persist(); play('hoo'); });
+          ui.hit(bx, by, bw, 50, () => { if (!open) { if (o.fest) M.show('fest'); else if (o.kop) M.show('shop', 'kista'); else M.show('gift'); return; } save.owl = o.id; persist(); play('hoo'); });
         });
       }
     },
@@ -302,7 +354,7 @@ export function makeMenus(G) {
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
       ];
-      const w = PW(), h = 40 + rows.length * 24 + 6 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close);
+      const w = PW(), h = 40 + rows.length * 24 + 7 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close);
       let yy = p.y + 2;
       for (const [label, on, f, ic] of rows) {
         icon(c, ic, p.x + 2, yy + 2);
@@ -313,6 +365,7 @@ export function makeMenus(G) {
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'parch', font: 'med', ...o }); yy += 24; };
       b(langName(), () => M.show('lang'), { icon: 'globe' });
       b(t('Så spelar du'), () => M.show('guide'), { icon: 'book' });
+      b(t('Game Center'), () => M.show('gc'), { icon: 'trophy' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
       b(t('Återställ köp'), doRestore, { icon: 'restore' });
@@ -363,6 +416,47 @@ export function makeMenus(G) {
       const last = step === GUIDE.length - 1, bw = (p.w - 6) >> 1;
       button(c, p.x, p.y + p.h - 26, bw, 22, last ? t('Stäng') : t('Hoppa över'), close, { color: 'stone', font: 'med' });
       button(c, p.x + bw + 6, p.y + p.h - 26, bw, 22, last ? t('Spela') : t('Nästa'), () => { if (last) { M.hide(); if (G.sceneName === 'start') G.goto('play', {}); } else step++; }, { color: 'gold', font: 'med', sound: 'page' });
+    },
+
+    // Game Center (bonus 12): dina rekord i de tre topplistorna, prestationerna och vägen till Apples Game Center
+    gc(c) {
+      dim(c);
+      const st = gcState(), w = PW(), h = Math.min(ui.H - ui.safeT - ui.safeB - 24, 330), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Game Center'), close);
+      let yy = p.y;
+      if (st.available) {
+        const bw = (p.w - 6) >> 1;
+        button(c, p.x, yy, bw, 22, t('Topplistor'), () => gcShow('leaderboards'), { color: 'gold', icon: 'trophy', font: 'med' });
+        button(c, p.x + bw + 6, yy, bw, 22, t('Prestationer'), () => gcShow('achievements'), { color: 'moss', icon: 'star', font: 'med' });
+        yy += 25;
+        text(c, st.authenticated ? fit(t('Inloggad som {0}', st.name), p.w, 'small') : t('Tryck för att logga in i Game Center.'), p.x + p.w / 2, yy, { font: 'small', align: 'center', color: C.stone4 });
+        yy += 11;
+      } else { para(c, t('Topplistor och prestationer finns i Game Center i iPhone-appen.'), p.x, yy, p.w, { font: 'small', align: 'center', color: C.stone4, lh: 8 }); yy += 20; }
+      // dina rekord (samma värden som skickas till topplistorna)
+      const days = Object.values(save.daily || {}).map((d) => d.used).filter((v) => v > 0);
+      const val = { best_score: save.best || 0, lines: save.lines || 0, daily: days.length ? Math.min(...days) : 0 };
+      for (const lb of TOPPLISTOR) {
+        nine(c, 'panel_parch', p.x, yy, p.w, 18, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
+        icon(c, lb.id === 'daily' ? 'calendar' : lb.id === 'lines' ? 'mortar' : 'trophy', p.x + 2, yy + 1);
+        text(c, fit(t(lb.sv), p.w - 70, 'small'), p.x + 21, yy + 6, { font: 'small', color: C.ink });
+        text(c, val[lb.id] ? (lb.id === 'daily' ? t('{0} block', val[lb.id]) : String(val[lb.id])) : '–', p.x + p.w - 5, yy + 6, { font: 'small', align: 'right', color: C.ink });
+        if (st.available) ui.hit(p.x, yy, p.w, 18, () => gcShow(lb.id), { sound: 'page' });
+        yy += 20;
+      }
+      // prestationerna
+      yy += 2;
+      text(c, t('Prestationer: {0} av {1}', prestCount(), PREST.length), p.x, yy, { font: 'small', color: C.stone4 });
+      yy += 10;
+      const rh = 28, listH = p.y + p.h - yy, sc = ui.scroll('gc', p.x, yy, p.w, listH, PREST.length * rh);
+      ui.clip(c, p.x, yy, p.w, listH);
+      PREST.forEach((a, i) => {
+        const ry = yy + i * rh - Math.round(sc.y), ok = prestDone(a);
+        if (ry < yy - rh || ry > yy + listH) return;
+        nine(c, ok ? 'panel_parch' : 'panel_stone', p.x, ry, p.w, rh - 2, (cc, X, Y, W2, H2) => { cc.fillStyle = ok ? C.cream : C.stone3; cc.fillRect(X, Y, W2, H2); });
+        icon(c, ok ? 'check' : 'lock', p.x + 4, ry + 5);
+        text(c, fit(t(a.sv), p.w - 30), p.x + 24, ry + 5, { color: C.ink });
+        text(c, fit(t(a.how), p.w - 30, 'small'), p.x + 24, ry + 16, { font: 'small', color: ok ? C.moss3 : C.stone4 });
+      });
+      ui.unclip(c);
     },
 
     confirm(c) {

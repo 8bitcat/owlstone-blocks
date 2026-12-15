@@ -10,7 +10,8 @@ import { save, persist, dayNo } from './state.js';
 import { makePlay } from './play.js';
 import { makeMenus } from './menus.js';
 import { makeStart, makeFilm } from './scenes.js';
-import { ROOMS, roomsDone, STONES, newOwls } from './abbey.js';
+import { ROOMS, roomsDone, STONES, newOwls, setWinter } from './abbey.js';
+import { festNow, fetchKonfig, syncOwl, festLit, gcFest } from './vinter.js';
 import { VERSION, STATS_APP, APP_STORE_ID } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
@@ -21,6 +22,8 @@ import { MORE } from './more.js';
 import { owns } from './kop.js';
 import { makeDaily, GOLD } from './blocks.js';
 import { gv } from './gavor.js';
+import { startGC } from './gamecenter.js';
+import { gcCheck } from './prestationer.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -81,6 +84,7 @@ const G = {
     if (unlock) G.menus.reward({ sprite: 'stone_' + unlock.id, title: t('Ny stensort: {0}', t(unlock.name)), text: t('Välj den under Kloster. Ramen får nytt utseende.') });
     if (i === 11) G.menus.reward({ icon: 'crown', title: t('Klostret är helt!'), text: t('Allt murbruk från och med nu går till underhållet, och var 3000:e ger en kista med hjälpmedel.') });
     happyMoment('rum', save.days.length);
+    gcCheck();   // Game Center: rum, stensorter
   },
   // efter slutrutan: en sak i taget – notisfrågan, ett erbjudande eller betygsfrågan
   afterRound(r) {
@@ -94,11 +98,22 @@ const G = {
     persist();
     G.post = next;
   },
-  onMenuClosed(was) { },
+  // efter en ruta (gåvan, vänner, uppdrag, köp): Game Center-prestationerna som kan ha blivit klara (serie, vän, rum)
+  onMenuClosed(was) { gcCheck(); },
   onBought(k) {
     if (k === 'larling') { save.offers.larlingKopt = Date.now(); persist(); G.menus.reward({ icon: 'gift', title: t('Tack, lärling!'), text: t('10 mejslar och 5 byt-block, och dubbelt murbruk i tre dagar.') }); }
     else if (k === 'verktyg') G.menus.reward({ icon: 'tools', title: t('Stenhuggarens verktyg'), text: t('Det fjärde facket står på hyllan. Dra dit ett block för att spara det.') });
     else if (k === 'kista') G.menus.reward({ icon: 'chest', title: t('Mästarmurarens kista'), text: t('Alla stensorter och ugglor är dina, och murbruket räknas dubbelt för alltid.') });
+  },
+  // Vinterljus i klostret: vinterpusslet klart (r.res = {gift, n, owl} första gången i dag, annars null)
+  onFest(r) {
+    G.st8('event_dag');
+    if (r.res) { G.st8Once('event_dag_' + Math.min(r.res.n, 9)); gcFest(r.res.n); }
+    G.menus.show('festwin', r);
+    if (r.res?.owl) {
+      G.st8Once('event_klar');
+      G.menus.reward({ sprite: 'owl_vinter', title: t('Vinterugglan flyttar in!'), text: t('Fem lyktor lyser. Välj henne under Kloster.'), go: () => { G.goto('start'); G.menus.show('abbey', 2); } });
+    }
   },
   onDaily(r) {
     G.st8Once('dagens_klar');
@@ -141,6 +156,7 @@ function frame(now) {
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
+  setWinter(festNow());   // Vinterljus i klostret: snö på kullen och klostret under händelsen
   G.scene?.draw(ctx, dt);
   G.menus.draw(ctx, dt);
   if (G.flash) {
@@ -209,8 +225,11 @@ save.sessions = (save.sessions || 0) + 1; persist();
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
 startShop((k) => { if (k) G.onBought(k); });
+startGC();   // Game Center: tyst inloggning i bakgrunden, spelet väntar aldrig
+setTimeout(() => gcCheck(), 3000);   // det som klarats innan Game Center fanns (köas tills inloggningen är klar)
 for (const m of MORE) { const im = new Image(); im.onload = () => { G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
 newOwls();
+fetchKonfig(); syncOwl(); if (festLit()) gcFest();   // Vinterljus: datumen från servern, ugglan och prestationen
 loadAssets().then(() => {
   // första starten går rakt in i spelet (ingen meny, ingen fråga): första omgången med Abbot Hoos genomgång
   if (!save.tut.done && !save.rounds) G.goto('play', { fresh: true }); else G.goto('start');
