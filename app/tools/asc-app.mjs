@@ -35,8 +35,15 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+// Nyckeln delas av alla sessioner (3 600 anrop/h): högst ett anrop var 2:a sekund, tornets gemensamma paus
+// (D:/GamesProjects/_lock/asc-paus.json) följs, och vid 429 väntar vi 60 s och försöker igen.
+let senast = 0;
+const sov = (ms) => new Promise((r) => setTimeout(r, ms));
+async function call(method, p, body, forsok = 0) {
+  for (;;) { let till = 0; try { till = JSON.parse(fs.readFileSync('D:/GamesProjects/_lock/asc-paus.json', 'utf8')).till || 0; } catch { /* ingen paus */ } if (till <= Date.now()) break; console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv')} – väntar`); await sov(Math.min(till - Date.now() + 1000, 60000)); }
+  const v = senast + 2000 - Date.now(); if (v > 0) await sov(v); senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429 && forsok < 40) { console.log('ASC svarar 429 (för många anrop) – väntar 60 s och försöker igen'); await sov(60000); return call(method, p, body, forsok + 1); }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
@@ -56,9 +63,12 @@ function lasTexter(fil) {
   };
 }
 const SPRAK = { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
+// spelets övriga 13 språk (bygge 2): app/appstore-<spel-id>.md → App Store-språket
+const BUTIK = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+for (const [id, loc] of Object.entries(BUTIK)) if (fs.existsSync(path.join(APP, `appstore-${id}.md`))) SPRAK[loc] = lasTexter(`appstore-${id}.md`);
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
-// spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<en|sv>/
-const SPELSPRAK = { sv: 'sv', 'en-US': 'en' };
+// spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<spel-id>/
+const SPELSPRAK = { sv: 'sv', 'en-US': 'en', ...Object.fromEntries(Object.entries(BUTIK).map(([id, loc]) => [loc, id])) };
 const TEXT = { integritet: 'https://8bitcat.github.io/owlstone-blocks/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
@@ -202,7 +212,8 @@ async function bilder() {
     const l = lokal(lok, loc);
     if (!l) { console.log(`✗ ingen lokalisering ${loc} – kör version först`); continue; }
     const mapp = path.join(APP, 'store', 'skarmbilder', under);
-    if (!fs.existsSync(mapp)) { console.log(`✗ ${mapp} saknas – kör node tools/storebilder.mjs ${under}`); continue; }
+    // utan egna bilder visar App Store huvudspråkets (en-US)
+    if (!fs.existsSync(mapp)) { console.log(`- ${loc}: inga egna bilder (${mapp}), App Store visar de engelska`); continue; }
     console.log(`${loc}:`);
     await bilderFor(l, mapp);
   }

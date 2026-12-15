@@ -22,3 +22,9 @@
 - 2026-12-14 iPad: skalan räknas mot 360 punkters höjd (gav 344 punkter och trånga menyer på iPad 13"), och kanterna utanför spelets 264 punkter fylls med himlen och ängen.
 - 2026-12-14 Butiksbilderna: dra ett block, kombo, rumsfilmen, dagens pussel och klostrets rum (aldrig startskärmen, APPLE-FEL 2.3.3). Fem per storlek och språk.
 - 2026-12-14 GitHub-repot skapades som 8bitcat (med 8bitcat-kontots token bara för kommandot, utan att byta det aktiva gh-kontot som en annan session använder).
+
+## 1.0 bygge 2 (Kontrolltornet 15 dec: 15 språk, händelse + In-App Event, Game Center, PPO)
+- 2026-12-15 1.0 har aldrig skickats in, så allt går i 1.0 bygge 2 (inget versionsnummer behöver höjas). AI-ljudet (gpu-jobbet job-000023, avbrutet 14 dec, står kvar i kön) väntas inte in: det går ut som självuppdatering.
+- 2026-12-15 Arbetet delas på tre samtidiga delar: språkgrunden (typsnitt, språkval), Game Center och vinterhändelsen. Översättningen till 13 språk görs när alla texter finns. Förlagor: Tipsy Tug 1.1 och Greenhouse 1.2 (samma appskal).
+- 2026-12-15 asc-app.mjs läser butikstexterna på 15 språk (app/appstore-<id>.md) och följer tornets ASC-paus och 429-väntan, som Tipsy Tug.
+- 2026-12-15 Bonus 13 (PPO): provet «Klostret först» (variant B = samma butiksbilder, klostret och rumsfilmen först) och verktyget app/tools/asc-ppo.mjs + tools/ppo-bilder.mjs är klara. Apple svarar 409 «your iOS app must be distributed on the App Store with the READY_FOR_DISTRIBUTION status», så provet skapas, skickas in och startas när 1.0 är ute: `node app/tools/asc-ppo.mjs skapa` → `inskick` → `starta`, minst 14 dagar.
