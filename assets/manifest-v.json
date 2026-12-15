@@ -1,0 +1,248 @@
+{
+ "sprites": {
+  "stone_ice": {
+   "file": "vinter/stone_ice.png",
+   "w": 16,
+   "h": 16,
+   "frames": 2
+  },
+  "frame_snow": {
+   "file": "vinter/frame_snow.png",
+   "w": 16,
+   "h": 10,
+   "frames": 1
+  },
+  "frame_snow_end": {
+   "file": "vinter/frame_snow_end.png",
+   "w": 5,
+   "h": 10,
+   "frames": 1
+  },
+  "lantern": {
+   "file": "vinter/lantern.png",
+   "w": 9,
+   "h": 15,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "lantern_post": {
+   "file": "vinter/lantern_post.png",
+   "w": 9,
+   "h": 34,
+   "frames": 2,
+   "anims": {
+    "lit": [
+     0,
+     2,
+     3
+    ]
+   }
+  },
+  "flake": {
+   "file": "vinter/flake.png",
+   "w": 5,
+   "h": 5,
+   "frames": 3
+  },
+  "lantern_on": {
+   "file": "vinter/lantern_on.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1
+  },
+  "lantern_off": {
+   "file": "vinter/lantern_off.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1
+  },
+  "snowflake": {
+   "file": "vinter/snowflake.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1
+  },
+  "owl_vinter": {
+   "file": "vinter/owl_vinter.png",
+   "w": 24,
+   "h": 28,
+   "frames": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "cheer": [
+     4,
+     4,
+     8
+    ]
+   }
+  },
+  "hill_w": {
+   "file": "vinter/hill_w.png",
+   "w": 264,
+   "h": 96,
+   "frames": 1
+  },
+  "bg_hills_w": {
+   "file": "vinter/bg_hills_w.png",
+   "w": 264,
+   "h": 110,
+   "frames": 1
+  },
+  "room_kapell_snow": {
+   "file": "vinter/room_kapell_snow.png",
+   "w": 45,
+   "h": 71,
+   "frames": 1
+  },
+  "room_kapell_ruin_snow": {
+   "file": "vinter/room_kapell_ruin_snow.png",
+   "w": 45,
+   "h": 71,
+   "frames": 1
+  },
+  "room_ortagard_snow": {
+   "file": "vinter/room_ortagard_snow.png",
+   "w": 59,
+   "h": 22,
+   "frames": 1
+  },
+  "room_ortagard_ruin_snow": {
+   "file": "vinter/room_ortagard_ruin_snow.png",
+   "w": 59,
+   "h": 22,
+   "frames": 1
+  },
+  "room_bibliotek_snow": {
+   "file": "vinter/room_bibliotek_snow.png",
+   "w": 34,
+   "h": 75,
+   "frames": 1
+  },
+  "room_bibliotek_ruin_snow": {
+   "file": "vinter/room_bibliotek_ruin_snow.png",
+   "w": 34,
+   "h": 75,
+   "frames": 1
+  },
+  "room_refektorium_snow": {
+   "file": "vinter/room_refektorium_snow.png",
+   "w": 63,
+   "h": 44,
+   "frames": 1
+  },
+  "room_refektorium_ruin_snow": {
+   "file": "vinter/room_refektorium_ruin_snow.png",
+   "w": 63,
+   "h": 44,
+   "frames": 1
+  },
+  "room_skriptorium_snow": {
+   "file": "vinter/room_skriptorium_snow.png",
+   "w": 42,
+   "h": 29,
+   "frames": 1
+  },
+  "room_skriptorium_ruin_snow": {
+   "file": "vinter/room_skriptorium_ruin_snow.png",
+   "w": 42,
+   "h": 29,
+   "frames": 1
+  },
+  "room_bageri_snow": {
+   "file": "vinter/room_bageri_snow.png",
+   "w": 53,
+   "h": 37,
+   "frames": 1
+  },
+  "room_bageri_ruin_snow": {
+   "file": "vinter/room_bageri_ruin_snow.png",
+   "w": 53,
+   "h": 37,
+   "frames": 1
+  },
+  "room_sovsal_snow": {
+   "file": "vinter/room_sovsal_snow.png",
+   "w": 58,
+   "h": 53,
+   "frames": 1
+  },
+  "room_sovsal_ruin_snow": {
+   "file": "vinter/room_sovsal_ruin_snow.png",
+   "w": 58,
+   "h": 53,
+   "frames": 1
+  },
+  "room_korsgang_snow": {
+   "file": "vinter/room_korsgang_snow.png",
+   "w": 66,
+   "h": 31,
+   "frames": 1
+  },
+  "room_korsgang_ruin_snow": {
+   "file": "vinter/room_korsgang_ruin_snow.png",
+   "w": 66,
+   "h": 31,
+   "frames": 1
+  },
+  "room_bikupa_snow": {
+   "file": "vinter/room_bikupa_snow.png",
+   "w": 48,
+   "h": 31,
+   "frames": 1
+  },
+  "room_bikupa_ruin_snow": {
+   "file": "vinter/room_bikupa_ruin_snow.png",
+   "w": 48,
+   "h": 31,
+   "frames": 1
+  },
+  "room_porthus_snow": {
+   "file": "vinter/room_porthus_snow.png",
+   "w": 44,
+   "h": 66,
+   "frames": 1
+  },
+  "room_porthus_ruin_snow": {
+   "file": "vinter/room_porthus_ruin_snow.png",
+   "w": 44,
+   "h": 66,
+   "frames": 1
+  },
+  "room_observatorium_snow": {
+   "file": "vinter/room_observatorium_snow.png",
+   "w": 27,
+   "h": 84,
+   "frames": 1
+  },
+  "room_observatorium_ruin_snow": {
+   "file": "vinter/room_observatorium_ruin_snow.png",
+   "w": 27,
+   "h": 84,
+   "frames": 1
+  },
+  "room_klocktorn_snow": {
+   "file": "vinter/room_klocktorn_snow.png",
+   "w": 38,
+   "h": 105,
+   "frames": 1
+  },
+  "room_klocktorn_ruin_snow": {
+   "file": "vinter/room_klocktorn_ruin_snow.png",
+   "w": 38,
+   "h": 105,
+   "frames": 1
+  }
+ },
+ "fonts": {},
+ "rooms": {}
+}
