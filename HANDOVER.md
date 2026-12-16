@@ -1,5 +1,16 @@
 # Owlstone Blocks – överlämning (pausad 2026-12-15 ~22:30, tornet: «pausa så vi kan flytta allt»)
 
+## Ljudfelet på iPhone (16 dec, superprio, LJUDFIX-16-DEC.md) – rättat, följer med bygge 2
+- 7b3b4eb: `js/sound.js` godtar status 0 från Capacitors filserver. Det är spelets enda ljudhämtning (grep `\.ok` i js/:
+  resten är JSON, servern och statistiken). `tools/ljud-status0-prov.mjs` låtsas att varje ljudfil kommer med status 0:
+  ny kod 12 av 12 avkodade, gamla raden 0 av 25. Kör provet före bygge 2.
+- Inget släpp nu: 1.0 är aldrig inskickad och ingen version ligger i granskning, så ingen självuppdatering och inget
+  eget bygge. Bygge 1 i TestFlight har syntljuden ändå (`audio/` är tom tills job-000023 har kört). Rättningen följer
+  med bygge 2 och med AI-ljudet när det kommer som självuppdatering.
+- `tools/prov.mjs` faller i WIP-koden: steg 3 (dagens pussel) får `window.__ob.play.D` = null efter
+  `G.goto('play', { mode: 'daily' })` (play.js/scenes.js ändrade för vinterhändelsen). Rätta innan bygge 2.
+  `smoke.mjs` går igenom; enda felet är 405 från `owlstone.8bitcat.io/konfig` (vinter.js, servern saknar vägen än).
+
 Uppdrag: Kontrolltornet «Bygg om och skicka in» (D:\GamesProjects\kontrolltorn\app\data\start-1797363960861.txt):
 15 språk, händelse + In-App Event, Game Center, PPO → 1.0 bygge 2 → BYGGKO → TestFlight → inskick (AFTER_APPROVAL,
 köpen i samma inskick). 1.0 har aldrig skickats in; bygge 1 ligger i TestFlight. Svar till tornet: «KLAR» med bygge
