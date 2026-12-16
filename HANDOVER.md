@@ -1,5 +1,7 @@
 # Owlstone Blocks – överlämning (pausad 2026-12-15 ~22:30, tornet: «pausa så vi kan flytta allt»)
 
+> **⚠ FÖRE BYGGE 2:** `tools/prov.mjs` faller i WIP-koden för vinterhändelsen (steg 3, dagens pussel: `window.__ob.play.D` = null). Rätta det, och kör `tools/ljud-status0-prov.mjs`, innan något byggs.
+
 ## Ljudfelet på iPhone (16 dec, superprio, LJUDFIX-16-DEC.md) – rättat, följer med bygge 2
 - 7b3b4eb: `js/sound.js` godtar status 0 från Capacitors filserver. Det är spelets enda ljudhämtning (grep `\.ok` i js/:
   resten är JSON, servern och statistiken). `tools/ljud-status0-prov.mjs` låtsas att varje ljudfil kommer med status 0:
