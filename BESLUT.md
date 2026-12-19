@@ -38,3 +38,4 @@
 - 2026-12-19 u3 (Vinterljus-rutan): öppnas inte förrän genomgången på startskärmen är klar och appen startats en gång till (save.tut.coachS).
 - 2026-12-19 u4 (rumsfilmen): rummet ritas redan i dubbel storlek, och mer skalning skulle blanda pixelstorlekarna ännu mer. Därför centreras rummet, texten och Fortsätt som en grupp mitt på skärmen i stället, och Fortsätt står direkt under texten.
 - 2026-12-19 u5 (fjärde facket): facket heter «Lägg undan». Nästa block visas för sig bredvid hjälpmedlen, ritat med 4 px-rutor (ingen skalning). Låst fack har texten «Fjärde facket» under hänglåset.
+- 2026-12-19 u6 (krysset): rutorna är skärmen minus 18 px (förut 10), så krysset hamnar inom skärmen. tools/kant-prov.mjs öppnar alla rutor på 375/390/402/430 pt och räknar tryckytor utanför: 0.

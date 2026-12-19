@@ -46,7 +46,7 @@ export function makeMenus(G) {
   };
   const close = () => { play('close'); M.hide(); };
   const center = (w, h) => [Math.round((ui.W - w) / 2), Math.round(ui.safeT + (ui.H - ui.safeT - ui.safeB - h) / 2)];
-  const PW = () => Math.min(ui.W - 10, 216);
+  const PW = () => Math.min(ui.W - 18, 216);   // krysset sticker ut 7 px till höger om rutan: 9 px marginal (apprapporten 19 dec, u6)
   const say = (s) => { msg = { s, t: time }; };
   let armed = null;
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.red2, font: 'small' }); };
