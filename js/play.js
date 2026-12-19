@@ -10,6 +10,7 @@ import * as B from './blocks.js';
 import { ROOMS, curRoom, roomPct, roomFrac, roomsDone, allDone, curStone, curOwl, upkeepFrac, upkeepCount, drawSky, drawHill, drawMeadow } from './abbey.js';
 import { hasHold, mortarMult, owns } from './kop.js';
 import { SAY, TUTORIAL } from './texts.js';
+import { dim } from './coach.js';
 import { questEvent } from './quests.js';
 import { gcMove, gcRound, gcDaily } from './prestationer.js';
 import { festNow, festDayNo, recordFest, FEST_SEED, drawSnowfall } from './vinter.js';
@@ -141,7 +142,7 @@ export function makePlay(G, opts = {}) {
     if (!daily) gcMove({ lines: res.lines, combo: res.lines ? S.combo : 0 });   // Game Center: första raden, kombo, tre på en gång
     // genomgången: nästa pratbubbla när första raden är rensad
     if (S.tut === 1 && res.lines) { S.tut = 2; save.tut.done = 1; persist(); G.st8Once('intro_klar'); const f = hoo.queue.shift(); if (f) say(f.s, f.face || 'think', 4.5); }
-    else if (S.tut === 1 && hoo.queue.length > 2) { const f = hoo.queue.shift(); say(f.s, f.face || 'talk', 99); }
+    else if (S.tut === 1) say(t('Släpp blocket där det lyser, så blir raden hel.'), 'talk', 99);   // lade någon annanstans: samma uppgift igen
     if (daily && res.gold && !S.board.includes(B.GOLD)) return dailyWin();
     if (S.tray.every((x) => !x)) refill();
     // trångt: Abbot Hoo funderar
@@ -352,6 +353,8 @@ export function makePlay(G, opts = {}) {
           text(c, banner.s, W / 2, y + 4, { font: 'big', align: 'center', color: banner.gold ? C.gold2 : C.paper, shadow: C.red2 });
           if (!draw(c, 'fx_spark', x - 6, y + 4, Math.floor(e * 8))) { /* ingen gnista */ } }
       }
+      // genomgången: allt utom blocket och rutorna där det ska ligga tonas ned
+      if (S.tut === 1 && !drag && S.tray[0]) { const sl = L.slots[0]; dim(c, [[sl.x, sl.y, sl.w, sl.h], [L.ix + 3 * CELL, L.iy + 7 * CELL, 2 * CELL, CELL], [L.bx, 0, ui.W - L.bx, L.by]], 0.45); }
       // pratbubblan
       if (hoo.say) {
         if (time > hoo.sayT) { hoo.say = null; hoo.anim = 'idle'; if (S.tut === 2 && hoo.queue.length) { const f = hoo.queue.shift(); say(f.s, f.face || 'talk', 4); } }

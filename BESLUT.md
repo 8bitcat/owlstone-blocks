@@ -33,3 +33,6 @@
 
 ## Apprapporten 19 dec
 - 2026-12-19 Apprapporten (5 flikar, 28 förslag) ligger i tornet: https://kingensdator.taildec823.ts.net/rapport/owlstone-blocks/. Största fynden: ramen tar 55 % av bredden (rutor 27 pt, hyllans block 18 pt), genomgångens bubblor kommer efter handlingen, rumsfilmen fyller bara översta tredjedelen, krysset sticker ut på 430 pt, köpmätningen saknar kop_start/kop_avbrutet. Verktygen: kontrolltorn/app/rapporter/_verktyg/owlstone. Alla förslag byggs (Carl 17 dec «genomför allt»), i ordningen fel och regelbrott först.
+- 2026-12-19 u1 (större ram): stenarna i ramen ritas i 24 px (_l) och hyllans block i 12 px (_m), alla i sin egen storlek (tools/pix/l). Avsteg från rapporten: hyllan blev 12 px, inte 16, eftersom fyra fack med 16 px-block inte får plats på 390 pt. Skalans minsta bredd 206 → 216 så att ramen alltid får plats.
+- 2026-12-19 u2 (genomgången): första bubblan säger «Dra stenblocket … släpp det där det lyser» innan draget, resten tonas ned. Efter första omgången två steg på startskärmen, Kloster och Dagens, som går vidare bara när just den knappen trycks (grundregel 1c, js/coach.js, tools/coach-prov.mjs).
+- 2026-12-19 u3 (Vinterljus-rutan): öppnas inte förrän genomgången på startskärmen är klar och appen startats en gång till (save.tut.coachS).

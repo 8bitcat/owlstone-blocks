@@ -1,9 +1,9 @@
 // Abbot Hoos repliker och genomgången. Texterna är på svenska och går genom t() (i18n-en.js har engelskan).
 // face: 'talk' (standard), 'cheer', 'think', 'hoot'
 export const TUTORIAL = [
-  { s: 'Hoo! Välkommen till Ugglekullen, lärling. Stormen tog vårt kloster, men vi bygger upp det igen.', face: 'cheer' },
-  { s: 'Dra ett stenblock från hyllan in i ramen. Släpp det där det lyser.' },
-  { s: 'Fyll en hel rad eller kolumn så hissas stenarna upp och blir murbruk till kapellet.', face: 'think' },
+  // första bubblan säger vad spelaren ska göra innan hen gör det (apprapporten 19 dec, u2)
+  { s: 'Hoo! Välkommen, lärling. Dra stenblocket från hyllan och släpp det där det lyser.', face: 'cheer' },
+  { s: 'Fint! En hel rad eller kolumn hissas upp och blir murbruk till kapellet.', face: 'think' },
   { s: 'Får inget block plats är omgången slut. Men murbruket du samlat finns kvar!' },
 ];
 // guiden «Så spelar du» (Inställningar): fem steg, med bilder ur spelets egna sprites och knapparnas namn

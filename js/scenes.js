@@ -11,7 +11,10 @@ import { questsWaiting } from './quests.js';
 import { owns, mortarMult } from './kop.js';
 import { ROOM_DONE } from './texts.js';
 import { V } from './vanner.js';
+import { step as coachStep } from './coach.js';
 import { festNow, festDaysLeft, festDoneToday, festSeen, drawSnowfall } from './vinter.js';
+
+const coachDone = () => (save.tut.start | 0) >= 2;
 
 export function makeStart(G) {
   let time = 0;
@@ -42,7 +45,7 @@ export function makeStart(G) {
           drawFoot(c, 'lantern_post', lx, ground + 30, animFrame('lantern_post', 'lit', time + lx));
         }
         drawSnowfall(c, W, H, time);
-        if (!sc.seen) { sc.seen = 1; if (save.tut.done && !G.menus.open && festSeen()) setTimeout(() => { if (!G.menus.open) G.menus.show('fest'); }, 600); }
+        if (!sc.seen) { sc.seen = 1; if (save.tut.done && coachDone() && save.sessions > (save.tut.coachS || 0) && !G.menus.open && festSeen()) setTimeout(() => { if (!G.menus.open) G.menus.show('fest'); }, 600); }
       }
       // ---------- överst: serien, gåvan, vänner, inställningar ----------
       const ty = top + 4, n = giftReady() ? streakNow() : gv.streak;
@@ -95,6 +98,12 @@ export function makeStart(G) {
       const dd = dailyDone();
       button(c, 18 + bw, y2, bw, 26, t('Dagens'), () => G.menus.show('daily'), { color: 'moss', icon: 'calendar', font: 'med', dot: !dd || questsWaiting() });
       button(c, 22 + 2 * bw, y2, bw, 26, t('Butik'), () => G.menus.show('shop'), { color: 'parch', icon: 'shop', font: 'med' });
+      // ---------- genomgången efter första omgången: Kloster och Dagens på riktiga tryck (grundregel 1c) ----------
+      if (save.tut.done && save.rounds >= 1 && !coachDone() && !G.menus.open) {
+        const k = save.tut.start | 0, finish = () => { save.tut.start = 2; save.tut.coachS = save.sessions; persist(); };
+        if (k === 0) coachStep(c, time, [14, y2, bw, 26], t('Murbruket bygger klostret rum för rum. Tryck på Kloster så ser du rummen.'), () => { save.tut.start = 1; persist(); G.st8Once('guide_kloster'); G.menus.show('abbey'); }, finish);
+        else coachStep(c, time, [18 + bw, y2, bw, 26], t('Varje dag finns ett nytt pussel. Tryck på Dagens.'), () => { finish(); G.st8Once('guide_dagens'); G.menus.show('daily'); }, finish);
+      }
     },
   };
   return sc;
