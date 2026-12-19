@@ -11,7 +11,7 @@
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846871374';   // Owlstone Blocks
@@ -50,6 +50,20 @@ const PRODUKTER = [
   { sku: PFX + 'larling', typ: 'CONSUMABLE', usd: 2.99, loc: {
     'en-US': ["Apprentice's Pack", '10 chisels, 5 swaps, double mortar 3 days'], sv: ['Lärlingspaket', '10 mejslar, 5 byt, dubbelt murbruk 3 dagar'] } },
 ];
+// övriga 13 språk (2026-12-19): namnet är spelets egen text ur js/i18n/<id>.js (samma som i butiken), beskrivningen här
+const LOC13 = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+const BESK = {
+  kista: { de: 'Alle Steine & Eulen, 4. Fach, Mörtel x2', fr: 'Pierres et chouettes, 4e case, mortier x2', es: 'Piedras y búhos, cuarto hueco, mortero x2', it: 'Pietre e gufi, quarto spazio, malta x2', pt: 'Pedras e corujas, 4º espaço, argamassa x2', nl: 'Alle stenen en uilen, 4e vak, mortel x2', nb: 'Alle steiner og ugler, 4. plass, mørtel x2', da: 'Alle sten og ugler, 4. plads, mørtel x2', fi: 'Kivet ja pöllöt, lisäpaikka, laasti x2', pl: 'Kamienie i sowy, 4. pole, zaprawa x2', tr: 'Tüm taşlar ve baykuşlar, 4. yuva, harç x2', id: 'Batu & burung hantu, slot ke-4, semen x2', cs: 'Kameny a sovy, 4. místo, malta x2' },
+  verktyg: { de: 'Viertes Fach und die nächsten Blöcke sehen', fr: 'Une 4e case et un aperçu des blocs suivants', es: 'Un cuarto hueco y ver los próximos bloques', it: 'Un quarto spazio e i prossimi blocchi', pt: 'Um quarto espaço e os próximos blocos', nl: 'Vierde vak en de volgende blokken zien', nb: 'Ekstra plass og se de neste klossene', da: 'Ekstra plads og se de næste klodser', fi: 'Lisäpaikka ja näe seuraavat palat', pl: 'Czwarte pole i podgląd kolejnych bloków', tr: 'Dördüncü yuva ve sonraki blokları gör', id: 'Slot keempat dan lihat blok berikutnya', cs: 'Čtvrté místo a náhled dalších bloků' },
+  larling: { de: '10 Meißel, 5 Tausche, Mörtel x2 für 3 Tage', fr: '10 burins, 5 échanges, mortier x2 3 jours', es: '10 cinceles, 5 cambios, mortero x2 3 días', it: '10 scalpelli, 5 scambi, malta x2 3 giorni', pt: '10 cinzéis, 5 trocas, argamassa x2 3 dias', nl: '10 beitels, 5 wissels, mortel x2 3 dagen', nb: '10 meisler, 5 bytter, mørtel x2 i 3 dager', da: '10 mejsler, 5 byt, mørtel x2 i 3 dage', fi: '10 talttaa, 5 vaihtoa, laasti x2 3 päivää', pl: '10 dłut, 5 zamian, zaprawa x2 na 3 dni', tr: '10 keski, 5 takas, 3 gün harç x2', id: '10 pahat, 5 tukar, semen x2 selama 3 hari', cs: '10 dlát, 5 výměn, malta x2 na 3 dny' },
+};
+{
+  const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  for (const [id, loc] of Object.entries(LOC13)) {
+    const T = (await import(pathToFileURL(path.join(rot, 'js', 'i18n', id + '.js')).href)).default.t;
+    for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); P.loc[loc] = [T[P.loc.sv[0]] || P.loc['en-US'][0], BESK[k][id]]; }
+  }
+}
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);
