@@ -127,7 +127,10 @@ export function makeFilm(G, i) {
       drawSky(c, W, H, time, time > 3.2);
       if (time > 2.6 && time < 3.8) { c.fillStyle = `rgba(23,28,51,${Math.min(1, (time - 2.6) / 0.6) * (1 - Math.max(0, (time - 3.2) / 0.6))})`; c.fillRect(0, 0, W, H); }
       const sc = full && full.w * 2 <= W - 8 ? 2 : 1;
-      const rw = (full?.w || 60) * sc, rh = (full?.h || 60) * sc, rx = Math.round((W - rw) / 2), ry = Math.round(top + 70 + (150 - rh) / 2);
+      // rummet, texten och Fortsätt står som en grupp mitt på skärmen (apprapporten 19 dec, u4: förut fyllde filmen bara översta tredjedelen)
+      const rw = (full?.w || 60) * sc, rh = (full?.h || 60) * sc, rx = Math.round((W - rw) / 2);
+      const lines = wrap(say, W - 70, 'med'), textH = 36 + lines.length * 10 + (unlock ? 30 : 4) + 40;
+      const lo = top + 40, hi = H - ui.safeB - 12, ry = Math.round(lo + Math.max(0, (hi - lo - rh - textH) * 0.5));
       drawMeadow(c, W, drawHill(c, W, ry + rh), H);   // rummet står på kullen
       const fr = Math.min(1, time / 2.4);
       if (full) {
@@ -153,13 +156,12 @@ export function makeFilm(G, i) {
       if (time > 3.4) {
         const y = ry + rh + 14;
         text(c, t('{0} är klart!', t(room.name)), W / 2, y, { font: 'big', align: 'center', color: C.gold2, outline: C.ink2 });
-        const lines = wrap(say, W - 70, 'med');
         if (spr('owl_hoo')) drawFoot(c, 'owl_hoo', 26, y + 22 + lines.length * 10 + 10, animFrame('owl_hoo', 'talk', time));
         lines.forEach((l, k) => text(c, l, 50, y + 22 + k * 10, { color: C.cream, outline: C.ink2 }));
         if (unlock) text(c, t('Ny stensort: {0}', t(unlock.name)), W / 2, y + 30 + lines.length * 10 + 16, { align: 'center', color: C.gold2, outline: C.ink2 });
       }
       ui.hit(0, 0, W, H, () => { if (time < 5) time = 5; });
-      if (time > 5) button(c, 40, H - ui.safeB - 40, W - 80, 26, t('Fortsätt'), done, { color: 'gold', font: 'med' });
+      if (time > 5) button(c, 40, Math.min(H - ui.safeB - 40, ry + rh + textH - 30), W - 80, 26, t('Fortsätt'), done, { color: 'gold', font: 'med' });
     },
   };
 }
