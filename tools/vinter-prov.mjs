@@ -24,7 +24,7 @@ async function page(q) {
   await p.waitForFunction(() => window.__ob?.ready, null, { timeout: 20000 });
   await p.evaluate(async () => {
     const st = await import('/js/state.js');
-    Object.assign(st.save, { mortar: 3600, film: 99, tut: { done: 1 }, cur: null, best: 2140, rounds: 14, sessions: 6 }); st.persist();
+    Object.assign(st.save, { mortar: 3600, film: 99, tut: { done: 1, start: 2, coachS: 5 }, cur: null, best: 2140, rounds: 14, sessions: 6 }); st.persist();
     localStorage.removeItem('owlstone.fest.lage');
     window.__ob.G.menus.hide(); window.__ob.G.goto('start');
   });

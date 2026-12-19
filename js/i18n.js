@@ -1,15 +1,11 @@
-// Spelets språk (15). Svenskan är nyckeln: t('Svensk text') slår upp översättningen. Engelskan ligger i
-// i18n-en.js (EN), övriga språk i js/i18n/<id>.js:
-//   export default {
-//     t: { 'Svensk text': 'Översättning', … },      alla nycklar i i18n-en.js, {0} {1} orörda
-//     namn: { adj: [16 ord], noun: [7 ord], ordning? },  vännernas namn (samma ordning som js/namn.js);
-//                                                         ordning: 'noun' = substantivet först
-//   };
-// Saknas en text (eller hela filen) visas engelskan. Språket väljs i Inställningar → språkknappen (sparas per enhet i
-// 'owlstone.lang'); utan val gäller enhetens språk, annars engelska. Byte av språk laddar om sidan, eftersom
-// pixeltexterna cachas i bilder.
-//   ?lang=de   tvingar ett språk (prov, skärmbilder)
-// Kontroll: node tools/i18n-koll.mjs (svenska/engelska) och node tools/i18n-sprak.mjs (övriga språk).
+// Ugglekullens språk (15). Den svenska texten är nyckeln: t('Svensk text') ger översättningen.
+// Engelskan finns i i18n-en.js (EN) och övriga språk i js/i18n/<id>.js med formen
+//   export default { t: { 'Svensk text': 'Översättning', … }, namn: { adj: [16 ord], noun: [7 ord], ordning? } }
+// där t har alla nycklar i i18n-en.js med {0} {1} orörda, och namn är orden i vännernas namn (samma ordning som
+// js/namn.js; ordning: 'noun' = substantivet först). En text som saknas visas på engelska.
+// Valet görs under Inställningar → språkknappen och sparas i 'owlstone.lang'. Utan val gäller telefonens språk, och
+// annars engelska. Ett byte laddar om sidan, eftersom pixeltexterna sparas som bilder.   ?lang=de tvingar ett språk.
+// Kontroll: node tools/i18n-koll.mjs (svenska och engelska) och node tools/i18n-sprak.mjs (övriga språk).
 import { EN } from './i18n-en.js';
 
 export const LANGS = [
@@ -17,39 +13,47 @@ export const LANGS = [
   ['pt', 'Português'], ['nl', 'Nederlands'], ['nb', 'Norsk'], ['da', 'Dansk'], ['fi', 'Suomi'], ['pl', 'Polski'],
   ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['cs', 'Čeština'],
 ];
-const IDS = LANGS.map((l) => l[0]);
-const LANG_KEY = 'owlstone.lang';
-function pick() {
-  try { const q = new URLSearchParams(location.search).get('lang'); if (IDS.includes(q)) return q; } catch { /* ingen URL */ }
-  try { const s = localStorage.getItem(LANG_KEY); if (IDS.includes(s)) return s; } catch { /* privat läge */ }
-  const navs = (typeof navigator !== 'undefined' && (navigator.languages?.length ? navigator.languages : [navigator.language])) || [];
-  for (const l of navs) {
-    const b = String(l || '').toLowerCase().split('-')[0];
-    const id = b === 'no' || b === 'nn' ? 'nb' : b === 'in' ? 'id' : b;
-    if (IDS.includes(id)) return id;
+const STORE = 'owlstone.lang';
+const known = (id) => LANGS.some(([k]) => k === id);
+const ALIAS = { no: 'nb', nn: 'nb', in: 'id' };   // äldre och närliggande språkkoder
+
+function chooseLanguage() {
+  const wanted = [];
+  try { wanted.push(new URLSearchParams(location.search).get('lang')); } catch { /* ingen adress */ }
+  try { wanted.push(localStorage.getItem(STORE)); } catch { /* privat läge */ }
+  const direct = wanted.find(known);
+  if (direct) return direct;
+  const device = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of device) {
+    const base = String(tag || '').toLowerCase().split('-')[0];
+    if (known(ALIAS[base] || base)) return ALIAS[base] || base;
   }
   return 'en';
 }
-export const LANG = typeof location === 'undefined' ? 'en' : pick();
-let P = {};
-if (LANG !== 'sv' && LANG !== 'en') {
-  try { P = (await import(`./i18n/${LANG}.js`)).default || {}; } catch (e) { console.warn('språket saknas:', LANG, e?.message); }
+export const LANG = typeof location === 'undefined' ? 'en' : chooseLanguage();
+
+let pack = {};
+if (!['sv', 'en'].includes(LANG)) {
+  try { pack = (await import(`./i18n/${LANG}.js`)).default || {}; } catch (e) { console.warn('språkfilen saknas:', LANG, e?.message); }
 }
-const TX = P.t || {};
-export const langName = (id = LANG) => (LANGS.find((l) => l[0] === id) || LANGS[0])[1];
+const local = pack.t || {};
+const str = (v) => (typeof v === 'string' ? v : undefined);
+
+export const langName = (id = LANG) => (LANGS.find(([k]) => k === id) || LANGS[0])[1];
 export function setLang(id) {
-  try { localStorage.setItem(LANG_KEY, id); } catch { /* privat läge */ }
+  try { localStorage.setItem(STORE, id); } catch { /* privat läge */ }
   location.reload();
 }
-
 // t('Text {0} och {1}', a, b)
-export function t(s, ...vals) {
-  let out = LANG === 'sv' ? s : (typeof TX[s] === 'string' ? TX[s] : typeof EN[s] === 'string' ? EN[s] : s);
-  if (vals.length) out = out.replace(/\{(\d)\}/g, (_, i) => String(vals[+i] ?? ''));
-  return out;
+export function t(key, ...args) {
+  const base = LANG === 'sv' ? key : str(local[key]) ?? str(EN[key]) ?? key;
+  return args.length ? base.replace(/\{(\d)\}/g, (_, n) => String(args[+n] ?? '')) : base;
 }
-// namnet på ett dataobjekt med fält per språk ({ sv, en, de, … }): spelarens språk, annars språkfilens översättning
-// av svenskan (t-nyckeln), annars engelska, annars svenska
-export const nm = (o) => (o ? o[LANG] ?? (LANG !== 'sv' && typeof TX[o.sv] === 'string' ? TX[o.sv] : undefined) ?? o.en ?? o.sv : '');
-// orden i vännernas namn – null = använd js/namn.js (sv/en)
-export const NAMN = P.namn || null;
+// namnet på ett dataobjekt med ett fält per språk ({ sv, en, de, … }): spelarens språk, annars språkfilens
+// översättning av den svenska texten, annars engelska, annars svenska
+export function nm(o) {
+  if (!o) return '';
+  return o[LANG] ?? (LANG === 'sv' ? undefined : str(local[o.sv])) ?? o.en ?? o.sv;
+}
+// orden i vännernas namn; null = js/namn.js (svenska och engelska)
+export const NAMN = pack.namn || null;

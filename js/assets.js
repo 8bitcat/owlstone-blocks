@@ -1,46 +1,79 @@
-// Grafiken (pixlar i assets/): manifest a klostret och ramen, b ugglorna och stenarna, c gränssnittet och typsnitten,
-// ai himlarna från grafikkortets Z-Image (finns bara när köjobbet har kört).
-// Saknas en bild ritas en enkel reserv, så att spelet alltid går att köra.
-const A = { sprites: {}, fonts: {}, rooms: {}, ready: false };
-const img = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
+// Klostrets bilder: pixelremsor beskrivna i assets/manifest-*.json. Lagren:
+//   a klostret och ramen, b ugglorna och stenarna, c gränssnittet och typsnitten, ai himlarna (Z-Image),
+//   v Vinterljus i klostret (snö, lyktor, isstenar, Vinterugglan), l stenarna i 24 och 12 px (apprapporten 19 dec, u1).
+// Saknas en bild ritar spelet en enkel reserv, så att det alltid går att köra.
+const LAGER = ['a', 'b', 'c', 'ai', 'v', 'l'];
+const store = { sprites: {}, fonts: {}, rooms: {}, ready: false };
+export const assets = store;
 
-export async function loadAssets() {
-  // v = Vinterljus i klostret (händelsen: snö, lyktor, isstenar, Vinterugglan)
-  const ms = await Promise.all(['a', 'b', 'c', 'ai', 'v', 'l'].map((l) => json(`assets/manifest-${l}.json`)));
-  const jobs = [];
-  ms.forEach((m, mi) => {
-    if (!m) return;
-    for (const [k, v] of Object.entries(m.sprites || {})) { const s = { frames: 1, ...v, img: null }; A.sprites[k] = s; jobs.push(img('assets/' + v.file).then((i) => { s.img = i; if (i && !v.w) { s.w = i.width; s.h = i.height; } })); }
-    for (const [k, v] of Object.entries(m.fonts || {})) { const f = { ...v, img: null, tint: new Map() }; A.fonts[k] = f; jobs.push(img('assets/' + v.file).then((i) => { f.img = i; })); }
-    if (m.rooms) Object.assign(A.rooms, m.rooms);
+function picture(file) {
+  return new Promise((done) => {
+    const im = new Image();
+    im.onload = () => done(im);
+    im.onerror = () => done(null);
+    im.src = 'assets/' + file;
   });
-  await Promise.all(jobs);
-  A.ready = true;
-  return A;
 }
-export const assets = A;
-export const spr = (name) => { const s = A.sprites[name]; return s && s.img ? s : null; };
+async function manifest(lager) {
+  try {
+    const svar = await fetch(`assets/manifest-${lager}.json`, { cache: 'no-cache' });
+    return svar.ok ? await svar.json() : null;
+  } catch { return null; }
+}
+// en sprite får sin bild när den laddats; utan angiven storlek gäller bildens egen
+function addSprite(name, def, waits) {
+  const sp = Object.assign({ frames: 1 }, def, { img: null });
+  store.sprites[name] = sp;
+  waits.push(picture(def.file).then((im) => { sp.img = im; if (im && !def.w) Object.assign(sp, { w: im.width, h: im.height }); }));
+}
+function addFont(name, def, waits) {
+  const fo = Object.assign({}, def, { img: null, tint: new Map() });
+  store.fonts[name] = fo;
+  waits.push(picture(def.file).then((im) => { fo.img = im; }));
+}
+export async function loadAssets() {
+  const lists = await Promise.all(LAGER.map(manifest));
+  const waits = [];
+  for (const m of lists.filter(Boolean)) {
+    Object.entries(m.sprites || {}).forEach(([name, def]) => addSprite(name, def, waits));
+    Object.entries(m.fonts || {}).forEach(([name, def]) => addFont(name, def, waits));
+    if (m.rooms) Object.assign(store.rooms, m.rooms);
+  }
+  await Promise.all(waits);
+  store.ready = true;
+  return store;
+}
+export const spr = (name) => (store.sprites[name]?.img ? store.sprites[name] : null);
 
-// rita en bildruta ur en remsa. x,y = övre vänstra hörnet. → true om bilden fanns
+// en ruta ur remsan med övre vänstra hörnet i (x, y); flip speglar i sidled. Ger true om bilden fanns.
 export function draw(ctx, name, x, y, frame = 0, flip = false) {
-  const s = A.sprites[name];
-  if (!s || !s.img) return false;
-  const f = ((frame | 0) % s.frames + s.frames) % s.frames;
-  x = Math.round(x); y = Math.round(y);
-  if (flip) { ctx.save(); ctx.translate(x + s.w, y); ctx.scale(-1, 1); ctx.drawImage(s.img, f * s.w, 0, s.w, s.h, 0, 0, s.w, s.h); ctx.restore(); }
-  else ctx.drawImage(s.img, f * s.w, 0, s.w, s.h, x, y, s.w, s.h);
+  const sp = spr(name);
+  if (!sp) return false;
+  const n = sp.frames, ruta = (((frame | 0) % n) + n) % n, sx = ruta * sp.w;
+  const px = Math.round(x), py = Math.round(y);
+  if (!flip) { ctx.drawImage(sp.img, sx, 0, sp.w, sp.h, px, py, sp.w, sp.h); return true; }
+  ctx.save();
+  ctx.translate(px + sp.w, py);
+  ctx.scale(-1, 1);
+  ctx.drawImage(sp.img, sx, 0, sp.w, sp.h, 0, 0, sp.w, sp.h);
+  ctx.restore();
   return true;
 }
-// fotpunkten (nederkant mitten) i x,y
-export const drawFoot = (ctx, name, x, y, frame = 0, flip = false) => { const s = A.sprites[name]; return s ? draw(ctx, name, x - (s.w >> 1), y - s.h, frame, flip) : false; };
-// vilken ruta en animation visar vid tiden t (sekunder). once = stannar på sista rutan
-export function animFrame(name, anim, t, once = false) {
-  const s = A.sprites[name];
-  if (!s) return 0;
-  const a = s.anims?.[anim];
-  if (!a) { const fps = s.fps || 6; const k = Math.floor(t * fps); return once ? Math.min(s.frames - 1, k) : k % s.frames; }
-  const k = Math.floor(Math.max(0, t) * a[2]);
-  return a[0] + (once ? Math.min(a[1] - 1, k) : k % a[1]);
+// med fotpunkten (nederkantens mitt) i (x, y)
+export function drawFoot(ctx, name, x, y, frame = 0, flip = false) {
+  const sp = store.sprites[name];
+  return !!sp && draw(ctx, name, x - (sp.w >> 1), y - sp.h, frame, flip);
 }
-export const animLen = (name, anim) => { const a = A.sprites[name]?.anims?.[anim]; return a ? a[1] / a[2] : 0; };
+// vilken ruta som visas vid tiden t (sekunder); anims[namn] = [första rutan, antal, bilder per sekund]
+export function animFrame(name, anim, t, once = false) {
+  const sp = store.sprites[name];
+  if (!sp) return 0;
+  const a = sp.anims && sp.anims[anim];
+  const [start, count, fps] = a ? a : [0, sp.frames, sp.fps || 6];
+  const k = Math.floor((a ? Math.max(0, t) : t) * fps);
+  return start + (once ? Math.min(count - 1, k) : k % count);
+}
+export function animLen(name, anim) {
+  const a = store.sprites[name]?.anims?.[anim];
+  return a ? a[1] / a[2] : 0;
+}
