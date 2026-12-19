@@ -50,3 +50,4 @@
   - a4: nya block glider in från höger, ett i taget.
   - a5: ramen grånar rad för rad på 0,6 s innan Fullt-rutan kommer (provet väntar nu 1,4 s på rutan).
   - a6: nytt rekord mitt i omgången ger guldglitter runt poängen, skylten «Nytt rekord!» och Hoo som hoar.
+- 2026-12-19 p1 (köpmätningen): stats8 version 2 (kopierad från stats-server/klient). Butiken och erbjudandena skickar butik(plats), köpen kop_start, kop (med pris och valuta från App Store), kop_avbrutet, kop_fel och kop_vantar, och Återställ köp skickar aterstall. tools/kop-prov.mjs. Före inskick: privacy-statistik.rb io.eightbitcat.owlstone lagg-till.

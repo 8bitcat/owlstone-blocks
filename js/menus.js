@@ -36,7 +36,8 @@ export function makeMenus(G) {
       cur = name; arg = a; t0 = time; msg = null;
       if (name !== 'over') play('open');
       if (name === 'friends') refreshFriends();
-      if (name === 'shop') G.st8Once?.('butik_oppnad');
+      if (name === 'shop') { G.st8Once?.('butik_oppnad'); try { window.stats8?.butik?.(typeof a === 'string' ? 'butik_' + a : G.scene?.spec ? 'spel' : 'start'); } catch { /* ingen statistik */ } }
+      if (name === 'offer') { try { window.stats8?.butik?.('erbjudande_' + a); } catch { /* ingen statistik */ } }
       if (name === 'abbey') tab = typeof a === 'number' ? a : 0;
       if (name === 'guide') { step = 0; G.st8Once?.('guide_oppnad'); }
       if (name === 'fest') G.st8Once?.('event_start');
