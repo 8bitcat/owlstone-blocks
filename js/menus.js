@@ -252,8 +252,9 @@ export function makeMenus(G) {
 
     dailyfail(c) {
       dim(c);
-      const r = arg, w = 176, h = 120, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Fast!'), null);
+      const r = arg, w = 176, h = 128, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Fast!'), null);
       para(c, t('Inget block får plats. Försök igen: brädan och blocken är desamma.'), p.x, p.y, p.w, { align: 'center', color: C.ink });
+      if (!r.fest && save.dtry?.day === dayNo() && save.dtry.n >= 2) text(c, fit(t('Nu finns en ledtråd i pusslet.'), p.w, 'small'), x + w / 2, p.y + p.h - 60, { font: 'small', align: 'center', color: C.moss3 });
       button(c, p.x, p.y + p.h - 50, p.w, 22, t('Försök igen'), () => { M.hide(); r.retry(); }, { color: 'gold', icon: 'restore', font: 'med' });
       button(c, p.x + 20, p.y + p.h - 24, p.w - 40, 20, t('Till klostret'), () => { M.hide(); G.goto('start'); }, { color: 'slate', font: 'med' });
     },

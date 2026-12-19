@@ -2,7 +2,6 @@
 export const EN = {
   '{0} % · {1} murbruk kvar': '{0}% · {1} mortar to go',
   '{0} block': '{0} blocks',
-  '{0} block · mästaren: {1}': '{0} blocks · master: {1}',
   '{0} byt-block': '{0} swaps',
   '{0} dagar i rad': '{0} days in a row',
   '{0} dagar i rad!': '{0} days in a row!',
@@ -46,6 +45,10 @@ export const EN = {
   'Dag {0}: {1} flyttar in': 'Day {0}: {1} moves in',
   'Dagens': 'Daily',
   'Lägg undan': 'Set aside',
+  'Ledtråd': 'Hint',
+  'Hmm, härifrån går det inte. Börja om och försök igen.': 'Hmm, there is no way from here. Start over and try again.',
+  '{0} block · mästaren klarade det på {1}': '{0} blocks · the master did it in {1}',
+  'Nu finns en ledtråd i pusslet.': 'A hint is now available in the puzzle.',
   'Klara uppdragen för mejslar och byt-block.': 'Finish quests to earn chisels and swaps.',
   'Fjärde facket': '4th slot',
   'Dagens gåva': "Today's gift",

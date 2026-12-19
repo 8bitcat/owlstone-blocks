@@ -135,11 +135,11 @@ function evalBoard(b, goldLeft) {
   }
   return goldLeft * 100 + filled(b) * 1.5 + holes * 4;
 }
-function solve(start, seq, wantPath = false) {
+function solve(start, seq, wantPath = false, k0 = 0, used0 = 0) {
   // strålsökning: tillstånd = bräda + vilka av de tre i omgången som är använda
   const goldOf = (b) => b.reduce((a, v) => a + (v === GOLD ? 1 : 0), 0);
-  let beam = [{ b: start.slice(), used: 0, k: 0, moves: 0, g: goldOf(start), path: [] }];
-  for (let step = 0; step < DAILY_MAX; step++) {
+  let beam = [{ b: start.slice(), used: used0, k: k0, moves: 0, g: goldOf(start), path: [] }];
+  for (let step = k0; step < DAILY_MAX; step++) {
     const next = [];
     for (const st of beam) {
       const base = Math.floor(st.k / 3) * 3;
@@ -166,6 +166,9 @@ function solve(start, seq, wantPath = false) {
 }
 // provet: mästarens drag för dagens pussel ([fack 0–2, x, y] per block)
 export const solvePath = (D) => solve(D.board, D.seq, true);
+// ledtråden i dagens pussel: mästarens nästa drag från brädan som den ser ut nu. k = antal lagda block,
+// used = vilka av de tre i omgången som är lagda (bitar). Ger [fack 0–2, x, y] eller null.
+export function hintMove(board, seq, k, used) { const p = solve(board, seq, true, k, used); return p && p.length ? p[0] : null; }
 export function makeDaily(dayNo) {
   for (let tr = 0; tr < 30; tr++) {
     const r = rng(0x0b1 * 1000003 + dayNo * 7919 + tr * 104729);

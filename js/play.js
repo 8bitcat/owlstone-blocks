@@ -62,7 +62,16 @@ export function makePlay(G, opts = {}) {
   // ---------- effekter och tillstånd för ritningen ----------
   let time = 0, drag = null, fx = [], pops = [], blobs = [], shake = 0, mode = null, over = false, banner = null;
   let hoo = { anim: 'idle', t0: 0, say: null, sayT: 0, queue: [] }, apprentice = { anim: 'idle', t0: 0 };
-  let tightSaid = false, meterBlink = -9, roomFlash = 0;
+  let tightSaid = false, meterBlink = -9, roomFlash = 0, hint = null;
+  // dagens pussel: misslyckade försök i dag. Efter två erbjuds en ledtråd (apprapporten 19 dec, m11)
+  const tries = () => (daily && !fest && save.dtry?.day === D.day ? save.dtry.n : 0);
+  const addTry = () => { if (!daily || fest) return; save.dtry = { day: D.day, n: tries() + 1 }; persist(); };
+  function showHint() {
+    const used = S.tray.reduce((a, x, j) => a | (x ? 0 : 1 << j), 0);
+    hint = B.hintMove(S.board, D.seq, S.used, used);
+    if (!hint) say(t('Hmm, härifrån går det inte. Börja om och försök igen.'), 'think', 3.5);
+    else G.st8Once('dagens_ledtrad');
+  }
   store();
   // en sparad omgång där inget får plats (appen stängdes i räddningsrutan): fråga igen
   setTimeout(() => { if (!over && !anyFits()) stuck(); }, 400);
@@ -117,7 +126,7 @@ export function makePlay(G, opts = {}) {
     const tint = s.tint;
     const res = B.place(S.board, s, gx, gy, 1 + tint);
     if (slot === 3) S.hold = null; else S.tray[slot] = null;
-    S.placed++; S.used++;
+    S.placed++; S.used++; hint = null;
     if (s.n >= 5) S.big++;
     play('land');
     const cx = L.ix + (gx + s.w / 2) * CELL, cy = L.iy + (gy + s.h / 2) * CELL;
@@ -155,7 +164,7 @@ export function makePlay(G, opts = {}) {
     store();
   }
   function stuck() {
-    if (daily) { over = true; play('over'); G.menus.show('dailyfail', { used: S.used, par: D.par, retry: () => G.goto('play', again) }); return; }
+    if (daily) { over = true; play('over'); addTry(); G.menus.show('dailyfail', { used: S.used, par: D.par, fest, retry: () => G.goto('play', again) }); return; }
     if (!S.rescued) { G.menus.show('rescue', { chisel: () => { S.rescued = true; startChisel(true); }, swap: () => { S.rescued = true; doSwap(true); }, end: () => finish() }); return; }
     finish();
   }
@@ -259,7 +268,7 @@ export function makePlay(G, opts = {}) {
       if (daily) {
         text(c, fest ? t('Vinterpusslet') : t('Dagens pussel'), W / 2, hy + 1, { font: 'big', align: 'center', color: fest ? C.paper : C.gold2, shadow: C.ink2 });
         const gl = S.board.filter((v) => v === B.GOLD).length;
-        text(c, fest ? t('{0} block', S.used) : t('{0} block · mästaren: {1}', S.used, D.par), W / 2, hy + 15, { font: 'med', align: 'center', color: C.cream2 });
+        text(c, fest ? t('{0} block', S.used) : fit(t('{0} block · mästaren klarade det på {1}', S.used, D.par), W - 84, 'med'), W / 2, hy + 15, { font: 'med', align: 'center', color: C.cream2 });
         icon(c, fest ? 'snowflake' : 'star', W - 40, hy + 2); text(c, String(gl), W - 21, hy + 6, { color: fest ? C.paper : C.gold2 });
       } else {
         text(c, String(S.score), W / 2, hy + 1, { font: 'big', align: 'center', color: C.gold2, shadow: C.ink2 });
@@ -287,6 +296,11 @@ export function makePlay(G, opts = {}) {
         if (!draw(c, 'cell' + BIG, X, Y, curStoneIx())) { c.fillStyle = (x + y) % 2 ? '#3b4556' : '#353e4e'; c.fillRect(X, Y, CELL, CELL); }
         if (v) drawStone(c, X, Y, v);
         if (glowRow.has(y) || glowCol.has(x)) glow(c, X, Y, 0.45 + Math.sin(time * 10) * 0.2);
+      }
+      // ledtråden: mästarens nästa drag lyser (rutorna i ramen och blocket på hyllan)
+      if (hint && !drag) {
+        const hs = trayShape(hint[0]), a = 0.4 + Math.sin(time * 6) * 0.25;
+        if (hs) { for (const [cx, cy] of hs.cells) glow(c, L.ix + (hint[1] + cx) * CELL, L.iy + (hint[2] + cy) * CELL, a); const sl = L.slots[hint[0]]; c.globalAlpha = 1; c.strokeStyle = Math.floor(time * 4) % 2 ? C.gold2 : C.paper; c.lineWidth = 1; c.strokeRect(sl.x + 0.5, sl.y + 0.5, sl.w - 1, sl.h - 13); }
       }
       // genomgången: luckan lyser
       if (S.tut === 1 && !drag) for (const x of [3, 4]) glow(c, L.ix + x * CELL, L.iy + 7 * CELL, 0.35 + Math.sin(time * 5) * 0.25);
@@ -345,7 +359,8 @@ export function makePlay(G, opts = {}) {
         const oa = apprentice.anim === 'cheer' && time - apprentice.t0 < 1.2 ? 'cheer' : 'idle';
         if (os) drawFoot(c, on, W - 22, by + 24, animFrame(on, oa, time - (oa === 'cheer' ? apprentice.t0 : 0)), true);
       } else {
-        button(c, 8, L.py, 90, 22, t('Börja om'), () => G.goto('play', again), { color: 'stone', icon: 'restore', font: 'med' });
+        button(c, 8, L.py, 90, 22, t('Börja om'), () => { if (S.used) addTry(); G.goto('play', again); }, { color: 'stone', icon: 'restore', font: 'med' });
+        if (!fest && tries() >= 2) button(c, 102, L.py, 90, 22, t('Ledtråd'), showHint, { color: hint ? 'gold' : 'moss', icon: 'scroll', font: 'med', dot: !hint });
       }
       // ---------- det som dras ----------
       if (drag) { const tg = dropTarget(); drawShape(c, drag.s, Math.round(tg.px), Math.round(tg.py), false, 1); }
@@ -436,7 +451,7 @@ export function makePlay(G, opts = {}) {
     if (s) { drawFoot(c, 'owl_hoo', x, y, animFrame('owl_hoo', anim, time - (anim === 'idle' || anim === 'talk' ? 0 : hoo.t0), anim === 'cheer' || anim === 'hoot')); return; }
     c.fillStyle = '#8c6743'; c.fillRect(x - 10, y - 26, 20, 24); c.fillStyle = '#f7d57f'; c.fillRect(x - 7, y - 20, 5, 5); c.fillRect(x + 2, y - 20, 5, 5);
   }
-  window.__ob.play = { S, D, placeAt: (i, gx, gy) => placeAt(i, gx, gy), anyFits, finish: () => finish(), layout: () => L, tray: () => S.tray.slice(),
+  window.__ob.play = { hint: () => hint, S, D, placeAt: (i, gx, gy) => placeAt(i, gx, gy), anyFits, finish: () => finish(), layout: () => L, tray: () => S.tray.slice(),
     // skärmbilderna: håll block i i luften så att det landar på (gx, gy)
     dragTo: (i, gx, gy) => { const s = trayShape(i); drag = { slot: i, s, sx: 0, sy: 0, x: L.ix + gx * CELL + (s.w * CELL) / 2, y: L.iy + gy * CELL + s.h * CELL + 22 }; },
     say: (s, face) => say(s, face, 99) };
