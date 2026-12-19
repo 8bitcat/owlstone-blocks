@@ -68,6 +68,17 @@ export function makeMenus(G) {
   const PW = () => Math.min(ui.W - 18, 216);   // krysset sticker ut 7 px till höger om rutan: 9 px marginal (apprapporten 19 dec, u6)
   const say = (s) => { msg = { s, t: time }; };
   let armed = null;
+  // kistans innehåll som bilder (apprapporten 19 dec, p4): de fem stensorterna i 12 px och tre ugglor, i sin egen storlek
+  const KISTA_H = 30;
+  function kistaBild(c, x, y, w, center = true) {
+    const st = STONES.map((s) => 'stone_' + s.id + '_m').filter((n) => spr(n));
+    const ow = ['owl_mastare', 'owl_sno', 'owl_horn'].filter((n) => spr(n)).slice(0, Math.max(0, Math.floor((w - st.length * 14 - 4) / 24)));   // så många ugglor som får plats
+    const tot = st.length * 14 - 2 + (ow.length ? 6 + ow.length * 24 : 0);
+    let xx = Math.round(center ? x + (w - tot) / 2 : x);
+    for (const n of st) { draw(c, n, xx, y + 14, 0); xx += 14; }
+    xx += 6;
+    for (const n of ow) { draw(c, n, xx, y, 0); xx += 24; }
+  }
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.red2, font: 'med' }); };
   const doBuy = async (k) => {
     if (busy) return; busy = true; const r = await buy(k); busy = false;
@@ -159,7 +170,7 @@ export function makeMenus(G) {
 
     shop(c) {
       dim(c);
-      const w = PW(), RH = (k) => Math.max(48, 22 + 10 * wrap(t(PRODUCTS[k].desc), w - 18 - 92, 'med').length + 6), h = 30 + ORDER.reduce((a, k) => a + RH(k), 0) + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close);
+      const w = PW(), RH = (k) => Math.max(48, 22 + 10 * wrap(t(PRODUCTS[k].desc), w - 18 - 92, 'med').length + 6) + (k === 'kista' && !owns('kista') ? KISTA_H : 0), h = 30 + ORDER.reduce((a, k) => a + RH(k), 0) + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close);
       let yy = p.y;
       for (const k of ORDER) {
         const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'kista', hl = arg === k, rowH = RH(k);
@@ -169,6 +180,7 @@ export function makeMenus(G) {
         icon(c, pr.icon, p.x + 5, yy + 5);
         text(c, fit(t(pr.name), p.w - 30), p.x + 24, yy + 6, { color: C.ink });
         para(c, t(pr.desc), p.x + 24, yy + 17, p.w - 92, { font: 'med', color: C.stone4, lh: 10 });
+        if (big && !own) kistaBild(c, p.x + 24, yy + rowH - 4 - KISTA_H - 2, p.w - 24 - 64, false);
         const bw = 56;
         if (own) icon(c, 'check', p.x + p.w - 36, yy + rowH - 28);
         else button(c, p.x + p.w - bw - 4, yy + rowH - 30, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), () => doBuy(k), { color: big ? 'gold' : 'moss', font: 'med' });
@@ -182,11 +194,12 @@ export function makeMenus(G) {
     // ett enskilt erbjudande (Lärlingspaket efter 3:e–5:e omgången, verktyget efter ett rekord, kistan efter 3 rum)
     offer(c) {
       dim(c);
-      const k = arg, pr = PRODUCTS[k], w = PW(), h = 168, [x, y] = center(w, h), p = panel(c, x, y, w, h, t(pr.name), close);
+      const k = arg, pr = PRODUCTS[k], w = PW(), h = 168 + (k === 'kista' ? KISTA_H + 4 : 0), [x, y] = center(w, h), p = panel(c, x, y, w, h, t(pr.name), close);
       for (let i = 0; i < 5; i++) { const a = i * 1.26 + time, rr = 22; draw(c, 'fx_spark', x + w / 2 + Math.cos(a) * rr - 4, p.y + 14 + Math.sin(a) * 9 - 4, Math.floor(time * 6 + i)); }
       icon(c, pr.icon, x + w / 2 - 8, p.y + 6);
       const why = k === 'verktyg' && save.offers.prov === 'klar' ? t('Behåll facket för alltid. Lägg undan ett block till senare och se nästa block i förväg.') : k === 'larling' ? t('Snabbare till nästa rum: hjälpmedel när det blir trångt, och dubbelt murbruk i tre dagar.') : k === 'verktyg' ? t('Ett fjärde fack för alltid. Lägg undan ett block till senare och se nästa block i förväg.') : t('Hela klostrets färg: alla stensorter och ugglor, fjärde facket, 40 hjälpmedel och dubbelt murbruk för alltid.');
       para(c, why, p.x, p.y + 28, p.w, { align: 'center', color: C.ink });
+      if (k === 'kista') kistaBild(c, p.x, p.y + p.h - 56 - KISTA_H, p.w);
       if (k === 'larling' && save.offers.larling) { const left = save.offers.larling + 72 * 3600e3 - Date.now(); if (left > 0) text(c, t('Erbjudandet gäller {0} h till', Math.ceil(left / 3600e3)), x + w / 2, p.y + 74, { font: 'small', align: 'center', color: C.red2 }); }
       button(c, p.x + 10, p.y + p.h - 52, p.w - 20, 26, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), async () => { if (await doBuy(k)) M.hide(); }, { color: 'gold', font: 'big' });
       button(c, p.x + 30, p.y + p.h - 22, p.w - 60, 20, t('Inte nu'), close, { color: 'parch', font: 'med' });
