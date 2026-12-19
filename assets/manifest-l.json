@@ -1,0 +1,103 @@
+{
+ "sprites": {
+  "stone_granit_l": {
+   "file": "sprites/stone_granit_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4
+  },
+  "stone_sandsten_l": {
+   "file": "sprites/stone_sandsten_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4
+  },
+  "stone_marmor_l": {
+   "file": "sprites/stone_marmor_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4
+  },
+  "stone_skiffer_l": {
+   "file": "sprites/stone_skiffer_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4
+  },
+  "stone_mossgranit_l": {
+   "file": "sprites/stone_mossgranit_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4
+  },
+  "stone_gold_l": {
+   "file": "sprites/stone_gold_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 2,
+   "fps": 2
+  },
+  "stone_ice_l": {
+   "file": "sprites/stone_ice_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 2,
+   "fps": 2
+  },
+  "stone_granit_m": {
+   "file": "sprites/stone_granit_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4
+  },
+  "stone_sandsten_m": {
+   "file": "sprites/stone_sandsten_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4
+  },
+  "stone_marmor_m": {
+   "file": "sprites/stone_marmor_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4
+  },
+  "stone_skiffer_m": {
+   "file": "sprites/stone_skiffer_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4
+  },
+  "stone_mossgranit_m": {
+   "file": "sprites/stone_mossgranit_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4
+  },
+  "stone_gold_m": {
+   "file": "sprites/stone_gold_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 2,
+   "fps": 2
+  },
+  "stone_ice_m": {
+   "file": "sprites/stone_ice_m.png",
+   "w": 12,
+   "h": 12,
+   "frames": 2,
+   "fps": 2
+  },
+  "cell_l": {
+   "file": "board/cell_l.png",
+   "w": 24,
+   "h": 24,
+   "frames": 5
+  },
+  "slot_glow_l": {
+   "file": "board/slot_glow_l.png",
+   "w": 24,
+   "h": 24
+  }
+ }
+}

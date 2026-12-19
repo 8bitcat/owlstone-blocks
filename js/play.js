@@ -14,7 +14,9 @@ import { questEvent } from './quests.js';
 import { gcMove, gcRound, gcDaily } from './prestationer.js';
 import { festNow, festDayNo, recordFest, FEST_SEED, drawSnowfall } from './vinter.js';
 
-const CELL = 16, SMALL = 8, FRAME = 12;
+const SMALL = 8, FRAME = 12;
+// rutorna i ramen: 24 px-stenarna (apprapporten 19 dec, u1: ca 40 pt på iPhone), 16 px om skärmen är för smal
+let CELL = 24, BIG = '_l';
 const pickSay = (k) => { const a = SAY[k]; return a[Math.floor(Math.random() * a.length)]; };
 
 export function makePlay(G, opts = {}) {
@@ -74,6 +76,7 @@ export function makePlay(G, opts = {}) {
   let L = {};
   function layout() {
     const W = ui.W, top = ui.safeT, bot = ui.H - ui.safeB;
+    if (W >= 8 * 24 + 2 * FRAME && bot - top >= 26 + 40 + 8 * 24 + 2 * FRAME + 8 + 76 + 30) { CELL = 24; BIG = '_l'; } else { CELL = 16; BIG = ''; }
     const bw = 8 * CELL + 2 * FRAME, need = 26 + 40 + bw + 8 + 76 + 30;
     const free = Math.max(0, bot - top - need);
     const y0 = top + 2 + Math.floor(free * 0.38);
@@ -81,11 +84,12 @@ export function makePlay(G, opts = {}) {
     L.ix = L.bx + FRAME; L.iy = L.by + FRAME; L.bw = bw;
     L.ty = L.by + bw + 8 + Math.floor(free * 0.15); L.th = 74;
     const lockW = hold ? 0 : 28, n = 3 + (hold ? 1 : 0);
-    const tx0 = 8, tw0 = W - 16 - (daily ? 0 : lockW);
+    const tx0 = 4, tw0 = W - 8 - (daily ? 0 : lockW);
     L.slots = Array.from({ length: n }, (_, i) => ({ x: Math.round(tx0 + i * tw0 / n), y: L.ty, w: Math.round(tw0 / n) - 2, h: L.th, hold: hold && i === 3 }));
     L.lock = !hold && !daily ? { x: W - 8 - lockW, y: L.ty + 6, w: lockW - 2, h: L.th - 12 } : null;
     L.py = L.ty + L.th + 6;
-    L.tc = Math.max(8, Math.min(12, Math.floor((L.slots[0].w - 4) / 5), Math.floor((L.th - 14) / 5)));   // blockens rutstorlek på hyllan
+    // blockens rutstorlek på hyllan: 12 px-stenarna, eller 8 px om facken är för smala. Aldrig nedskalade.
+    L.tc = (L.slots[0].w - 4) / 5 >= 12 - (hold ? 2 : 0) && (L.th - 14) / 5 >= 12 ? 12 : SMALL;
   }
 
   // ---------- att lägga ett block ----------
@@ -204,10 +208,10 @@ export function makePlay(G, opts = {}) {
 
   // ---------- ritning ----------
   function drawStone(c, x, y, v, small = false) {
-    const sz = small ? L.tc : CELL, mini = small && sz <= SMALL;   // hyllan: 8 px-stenarna, eller de stora nedskalade till 12 px
-    const nm = (v === B.GOLD ? (fest ? 'stone_ice' : 'stone_gold') : 'stone_' + stoneId) + (mini ? '_s' : ''), fr = v === B.GOLD ? Math.floor(time * 2 + x * 0.1) % 2 : (v - 1) % 4;
-    const sp = spr(nm);
-    if (sp) { if (small && !mini) c.drawImage(sp.img, fr * sp.w, 0, sp.w, sp.h, Math.round(x), Math.round(y), sz, sz); else draw(c, nm, x, y, fr); return; }
+    // ramen: 24 px-stenarna (_l), hyllan: 12 px (_m) eller 8 px (_s). Alla ritade i sin egen storlek, inget skalas.
+    const sz = small ? L.tc : CELL, suf = small ? (sz >= 12 ? '_m' : '_s') : BIG;
+    const nm = (v === B.GOLD ? (fest ? 'stone_ice' : 'stone_gold') : 'stone_' + stoneId) + suf, fr = v === B.GOLD ? Math.floor(time * 2 + x * 0.1) % 2 : (v - 1) % 4;
+    if (draw(c, nm, x, y, fr)) return;
     if (v === B.GOLD) { c.fillStyle = C.gold; c.fillRect(x, y, sz, sz); return; }
     const tints = ['#b4bdca', '#8f9bad', '#a99872', '#515e72'];
     c.fillStyle = '#2f3542'; c.fillRect(x, y, sz, sz); c.fillStyle = tints[(v - 1) % 4]; c.fillRect(x + 1, y + 1, sz - 2, sz - 2);
@@ -274,7 +278,7 @@ export function makePlay(G, opts = {}) {
       const glowRow = new Set(clr?.rows || []), glowCol = new Set(clr?.cols || []);
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
         const v = S.board[y * 8 + x], X = L.ix + x * CELL, Y = L.iy + y * CELL;
-        if (!draw(c, 'cell', X, Y, curStoneIx())) { c.fillStyle = (x + y) % 2 ? '#3b4556' : '#353e4e'; c.fillRect(X, Y, CELL, CELL); }
+        if (!draw(c, 'cell' + BIG, X, Y, curStoneIx())) { c.fillStyle = (x + y) % 2 ? '#3b4556' : '#353e4e'; c.fillRect(X, Y, CELL, CELL); }
         if (v) drawStone(c, X, Y, v);
         if (glowRow.has(y) || glowCol.has(x)) glow(c, X, Y, 0.45 + Math.sin(time * 10) * 0.2);
       }
@@ -289,7 +293,7 @@ export function makePlay(G, opts = {}) {
       fx = fx.filter((f) => {
         const e = time - f.t0; if (e < 0) { drawStone(c, f.x, f.y, f.v); glow(c, f.x, f.y, 0.6); return true; }
         const s = spr('fx_dust'), fr = Math.floor(e * 14);
-        if (s) { if (fr >= s.frames) return false; draw(c, 'fx_dust', f.x, f.y, fr); return true; }
+        if (s) { if (fr >= s.frames) return false; draw(c, 'fx_dust', f.x + ((CELL - s.w) >> 1), f.y + ((CELL - s.h) >> 1), fr); return true; }
         if (e > 0.4) return false; c.globalAlpha = 1 - e / 0.4; drawStone(c, f.x, f.y + e * 20, f.v); c.globalAlpha = 1; return true;
       });
       c.restore();
@@ -392,9 +396,9 @@ export function makePlay(G, opts = {}) {
     },
   };
   function glow(c, x, y, a) {
-    const s = spr('slot_glow');
+    const s = spr('slot_glow' + BIG);
     c.globalAlpha = Math.max(0, Math.min(1, a));
-    if (s) draw(c, 'slot_glow', x, y); else { c.fillStyle = '#f7d57f'; c.fillRect(x, y, CELL, CELL); }
+    if (s) draw(c, 'slot_glow' + BIG, x, y); else { c.fillStyle = '#f7d57f'; c.fillRect(x, y, CELL, CELL); }
     c.globalAlpha = 1;
   }
   // Vinterljus: en snödriva med istappar längs ramens överkant (ändarna rundade)

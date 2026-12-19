@@ -1,5 +1,5 @@
 // Owlstone Blocks – start. En canvas i enhetens egna pixlar; allt ritas i spelpixlar med HELTALSSKALA
-// (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred och minst 330 hög. På breda skärmar
+// (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 216–264 spelpixlar bred och minst 330 hög. På breda skärmar
 // (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start (klostret) → spelet (ramen) och filmen när ett rum blir klart. Ovanpå ligger rutorna i menus.js.
 import { ui, C, text, tw, nine } from './ui.js';
@@ -48,7 +48,7 @@ function resize() {
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  S = Math.max(1, Math.floor(Math.min(cw / 206, ch / 360)));   // 360: iPad får 393 punkters höjd (330 gav 344 och trånga menyer)
+  S = Math.max(1, Math.floor(Math.min(cw / 216, ch / 360)));   // 216: ramen med 24 px-stenarna (8 × 24 + kanterna) får plats. 360: iPad får 393 punkters höjd (330 gav 344 och trånga menyer)
   ui.S = S; ui.H = Math.ceil(ch / S);
   const fullW = Math.floor(cw / S);
   ui.W = Math.min(fullW, 264);

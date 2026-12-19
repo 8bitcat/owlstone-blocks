@@ -7,7 +7,7 @@ async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' 
 
 export async function loadAssets() {
   // v = Vinterljus i klostret (händelsen: snö, lyktor, isstenar, Vinterugglan)
-  const ms = await Promise.all(['a', 'b', 'c', 'ai', 'v'].map((l) => json(`assets/manifest-${l}.json`)));
+  const ms = await Promise.all(['a', 'b', 'c', 'ai', 'v', 'l'].map((l) => json(`assets/manifest-${l}.json`)));
   const jobs = [];
   ms.forEach((m, mi) => {
     if (!m) return;
