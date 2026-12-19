@@ -39,3 +39,5 @@
 - 2026-12-19 u4 (rumsfilmen): rummet ritas redan i dubbel storlek, och mer skalning skulle blanda pixelstorlekarna ännu mer. Därför centreras rummet, texten och Fortsätt som en grupp mitt på skärmen i stället, och Fortsätt står direkt under texten.
 - 2026-12-19 u5 (fjärde facket): facket heter «Lägg undan». Nästa block visas för sig bredvid hjälpmedlen, ritat med 4 px-rutor (ingen skalning). Låst fack har texten «Fjärde facket» under hänglåset.
 - 2026-12-19 u6 (krysset): rutorna är skärmen minus 18 px (förut 10), så krysset hamnar inom skärmen. tools/kant-prov.mjs öppnar alla rutor på 375/390/402/430 pt och räknar tryckytor utanför: 0.
+- 2026-12-19 u7 (text och flikar): uppdragen, «Sedan: …», rekordraden, serien, butikens beskrivningar och dagens rad under rubriken använder mellanstorleken. Klostrets flikar är 24 px höga. Vinterljus-rutans och dagens förklaringstext står kvar i minsta storleken, eftersom de annars inte får plats på 375 pt.
+- 2026-12-19 m7 (uppdragen på slutrutan): första gången står «Klara uppdragen för mejslar och byt-block.» under rubriken, och ett klart uppdrag är en guldknapp i full bredd, «Ta emot · <uppdraget>».

@@ -49,7 +49,7 @@ export function makeMenus(G) {
   const PW = () => Math.min(ui.W - 18, 216);   // krysset sticker ut 7 px till höger om rutan: 9 px marginal (apprapporten 19 dec, u6)
   const say = (s) => { msg = { s, t: time }; };
   let armed = null;
-  const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.red2, font: 'small' }); };
+  const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.red2, font: 'med' }); };
   const doBuy = async (k) => {
     if (busy) return; busy = true; const r = await buy(k); busy = false;
     if (r === 'ok') { play('buy'); G.onBought(k); return true; }
@@ -69,12 +69,14 @@ export function makeMenus(G) {
       const d = questDef(q), yy = y + k * 24;
       nine(c, 'panel_parch', x, yy, w, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
       icon(c, q.got ? 'check' : 'scroll', x + 3, yy + 3);
-      text(c, fit(t(d.s, d.n), w - 76, 'small'), x + 22, yy + 4, { font: 'small', color: C.ink });
-      if (q.done && !q.got) button(c, x + w - 52, yy + 2, 48, 18, t('Ta emot'), () => { const r = claimQuest(q); if (r) { play('gift'); say(rewardText(r)); G.st8Once?.('uppdrag_klart'); } }, { color: 'gold', font: 'small', dot: true });
-      else {
-        bar(c, x + 22, yy + 12, w - 80, q.p / d.n, 6);
-        text(c, q.got ? t('Klart') : `${q.p}/${d.n}`, x + w - 6, yy + 11, { font: 'small', align: 'right', color: q.got ? C.moss3 : C.ink });
+      if (q.done && !q.got) {   // klart uppdrag: hela raden är knappen «Ta emot» (apprapporten 19 dec, m7)
+        const lead = t('Ta emot') + ' · ';
+        button(c, x, yy, w, 22, lead + fit(t(d.s, d.n), w - 34 - tw(lead), 'med'), () => { const r = claimQuest(q); if (r) { play('gift'); say(rewardText(r)); G.st8Once?.('uppdrag_klart'); } }, { color: 'gold', icon: 'gift', font: 'med', dot: true });
+        return;
       }
+      text(c, fit(t(d.s, d.n), w - 28, 'med'), x + 22, yy + 3, { font: 'med', color: C.ink });
+      bar(c, x + 22, yy + 13, w - 62, q.p / d.n, 6);
+      text(c, q.got ? t('Klart') : `${q.p}/${d.n}`, x + w - 6, yy + 12, { font: 'small', align: 'right', color: q.got ? C.moss3 : C.ink });
     });
     return list.length * 24;
   }
@@ -82,7 +84,7 @@ export function makeMenus(G) {
     const n = giftReady() ? streakNow() : gv.streak, nm = nextMilestone(n);
     icon(c, 'streak', x, y - 4);
     const s = n === 1 ? t('1 dag i rad') : t('{0} dagar i rad', n);
-    text(c, s + (nm ? ' · ' + t('ny uggla om {0}', nm.n - n) : ''), x + 18, y, { font: 'small', color: C.ink });
+    text(c, fit(s + (nm ? ' · ' + t('ny uggla om {0}', nm.n - n) : ''), w - 20, 'med'), x + 18, y - 1, { font: 'med', color: C.ink });
   };
 
   const DRAW = {
@@ -111,21 +113,23 @@ export function makeMenus(G) {
 
     over(c) {
       const r = arg, el = time - t0, w = PW();
-      const h = 238, [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 30);
+      if (r.qhint == null) { r.qhint = !save.tut.quests; if (r.qhint) { save.tut.quests = 1; persist(); } }   // första gången: en rad om vad uppdragen ger (m7)
+      const h = 238 + (r.qhint ? 12 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 30);
       dim(c, Math.min(0.5, el));
       const p = panel(c, x, y, w, h, t('Omgången är slut'), null);
       text(c, String(Math.round(r.score * Math.min(1, el * 1.6))), x + w / 2, p.y + 2, { font: 'big', align: 'center', color: C.ink });
       if (r.record) { const s = t('Nytt rekord!'), rw = tw(s) + 26; nine(c, 'ribbon', x + (w - rw) / 2, p.y + 17, rw, 15, (cc, X, Y, W2, H2) => { cc.fillStyle = C.red; cc.fillRect(X, Y, W2, H2); }); text(c, s, x + w / 2, p.y + 21, { align: 'center', color: C.paper }); if (!r.rs && el > 0.5) { r.rs = 1; play('record'); } }
-      else text(c, t('Rekord: {0}', r.best), x + w / 2, p.y + 21, { font: 'small', align: 'center', color: C.stone4 });
+      else text(c, t('Rekord: {0}', r.best), x + w / 2, p.y + 20, { font: 'med', align: 'center', color: C.stone4 });
       // murbruket fylls på i rummets mätare
       let yy = p.y + 38;
       const k = Math.min(1, Math.max(0, (el - 0.4) / 1.4)), m = r.startMortar + r.mortar * k;
-      if (allDone(m)) { text(c, t('Underhåll av klostret'), p.x, yy, { font: 'small', color: C.ink }); bar(c, p.x, yy + 9, p.w, upkeepFrac(m), 9, true); }
-      else { const i = curRoom(m); text(c, `${t(ROOMS[i].name)} ${roomPct(i, m)}%`, p.x, yy, { font: 'small', color: C.ink }); text(c, '+' + r.mortar + (mortarMult() > 1 ? ' (×2)' : ''), p.x + p.w, yy, { font: 'small', align: 'right', color: C.moss3 }); bar(c, p.x, yy + 9, p.w, roomFrac(i, m), 9, roomFrac(i, m) > 0.85); if (!draw(c, 'mortar', p.x + p.w - 14, yy + 6)) { /* ok */ } }
+      if (allDone(m)) { text(c, t('Underhåll av klostret'), p.x, yy - 1, { font: 'med', color: C.ink }); bar(c, p.x, yy + 9, p.w, upkeepFrac(m), 9, true); }
+      else { const i = curRoom(m); text(c, `${t(ROOMS[i].name)} ${roomPct(i, m)}%`, p.x, yy - 1, { font: 'med', color: C.ink }); text(c, '+' + r.mortar + (mortarMult() > 1 ? ' (×2)' : ''), p.x + p.w, yy - 1, { font: 'med', align: 'right', color: C.moss3 }); bar(c, p.x, yy + 9, p.w, roomFrac(i, m), 9, roomFrac(i, m) > 0.85); if (!draw(c, 'mortar', p.x + p.w - 14, yy + 6)) { /* ok */ } }
       if (k > 0 && k < 1 && Math.floor(el * 8) !== r.mt) { r.mt = Math.floor(el * 8); play('mortar'); }
       yy += 26;
       // uppdragen och serien («innan du stänger»)
-      text(c, t('Dagens uppdrag'), p.x, yy, { font: 'small', color: C.stone4 }); yy += 9;
+      text(c, t('Dagens uppdrag'), p.x, yy - 1, { font: 'med', color: C.stone4 }); yy += 10;
+      if (r.qhint) { text(c, fit(t('Klara uppdragen för mejslar och byt-block.'), p.w, 'small'), p.x, yy, { font: 'small', color: C.moss3 }); yy += 12; }
       yy += questList(c, p.x, yy, p.w) + 4;
       streakLine(c, p.x + 2, yy + 4, p.w); yy += 16;
       msgLine(c, p.x, yy - 2, p.w);
@@ -136,7 +140,7 @@ export function makeMenus(G) {
 
     shop(c) {
       dim(c);
-      const w = PW(), RH = (k) => Math.max(48, 22 + 8 * wrap(t(PRODUCTS[k].desc), w - 18 - 86, 'small').length + 6), h = 30 + ORDER.reduce((a, k) => a + RH(k), 0) + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close);
+      const w = PW(), RH = (k) => Math.max(48, 22 + 10 * wrap(t(PRODUCTS[k].desc), w - 18 - 92, 'med').length + 6), h = 30 + ORDER.reduce((a, k) => a + RH(k), 0) + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close);
       let yy = p.y;
       for (const k of ORDER) {
         const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'kista', hl = arg === k, rowH = RH(k);
@@ -145,7 +149,7 @@ export function makeMenus(G) {
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.gold2; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
         icon(c, pr.icon, p.x + 5, yy + 5);
         text(c, fit(t(pr.name), p.w - 30), p.x + 24, yy + 6, { color: C.ink });
-        para(c, t(pr.desc), p.x + 24, yy + 17, p.w - 86, { font: 'small', color: C.stone4, lh: 8 });
+        para(c, t(pr.desc), p.x + 24, yy + 17, p.w - 92, { font: 'med', color: C.stone4, lh: 10 });
         const bw = 56;
         if (own) icon(c, 'check', p.x + p.w - 36, yy + rowH - 28);
         else button(c, p.x + p.w - bw - 4, yy + rowH - 30, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), () => doBuy(k), { color: big ? 'gold' : 'moss', font: 'med' });
@@ -307,8 +311,8 @@ export function makeMenus(G) {
       dim(c);
       const w = PW(), h = Math.min(ui.H - ui.safeT - ui.safeB - 24, 330), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Klostret'), close);
       const tabs = [t('Rum'), t('Stenar'), t('Ugglor')], tbw = Math.floor(p.w / 3);
-      tabs.forEach((s, i) => { const sel = tab === i; nine(c, sel ? 'tab_sel' : 'tab', p.x + i * tbw, p.y, tbw - 2, 18, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.gold : C.stone3; cc.fillRect(X, Y, W2, H2); }); text(c, s, p.x + i * tbw + (tbw - 2) / 2, p.y + 5, { align: 'center', color: C.ink, font: 'small' }); ui.hit(p.x + i * tbw, p.y, tbw - 2, 18, () => { tab = i; }, { sound: 'page' }); });
-      const top = p.y + 22, listH = p.h - 22;
+      tabs.forEach((s, i) => { const sel = tab === i; nine(c, sel ? 'tab_sel' : 'tab', p.x + i * tbw, p.y, tbw - 2, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.gold : C.stone3; cc.fillRect(X, Y, W2, H2); }); text(c, s, p.x + i * tbw + (tbw - 2) / 2, p.y + 8, { align: 'center', color: C.ink, font: 'med' }); ui.hit(p.x + i * tbw, p.y, tbw - 2, 24, () => { tab = i; }, { sound: 'page' }); });
+      const top = p.y + 28, listH = p.h - 28;   // flikarna 24 px höga (apprapporten 19 dec, u7)
       if (tab === 0) {
         const rh = 36, done = roomsDone(), cr = curRoom(), sc = ui.scroll('rooms', p.x, top, p.w, listH, ROOMS.length * rh);
         ui.clip(c, p.x, top, p.w, listH);

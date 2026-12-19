@@ -46,6 +46,7 @@ export const EN = {
   'Dag {0}: {1} flyttar in': 'Day {0}: {1} moves in',
   'Dagens': 'Daily',
   'Lägg undan': 'Set aside',
+  'Klara uppdragen för mejslar och byt-block.': 'Finish quests to earn chisels and swaps.',
   'Fjärde facket': '4th slot',
   'Dagens gåva': "Today's gift",
   // Vinterljus i klostret (händelsen 18 dec–6 jan, js/vinter.js)

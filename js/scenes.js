@@ -65,8 +65,8 @@ export function makeStart(G) {
         text(c, fit(t(ROOMS[i].name).toUpperCase(), pw - 60, 'med'), px + 10, py + 6, { color: C.ink });
         text(c, pc + '%', px + pw - 10, py + 6, { align: 'right', color: C.ink });
         bar(c, px + 10, py + 19, pw - 20, roomFrac(i), 9, roomFrac(i) > 0.85);
-        if (mortarMult() > 1) text(c, t('Dubbelt murbruk'), W / 2, py + 40, { font: 'small', align: 'center', color: C.gold2, outline: C.ink2 });
-        else if (i < 11) text(c, t('Sedan: {0}', t(ROOMS[i + 1].name)), W / 2, py + 40, { font: 'small', align: 'center', color: C.cream, outline: C.ink2 });
+        if (mortarMult() > 1) text(c, t('Dubbelt murbruk'), W / 2, py + 40, { font: 'med', align: 'center', color: C.gold2, outline: C.ink2 });
+        else if (i < 11) text(c, t('Sedan: {0}', t(ROOMS[i + 1].name)), W / 2, py + 40, { font: 'med', align: 'center', color: C.cream, outline: C.ink2 });
       }
       // ---------- loggan i himlen, om den får plats mellan skylten och klostret ----------
       const lg = spr('logo');

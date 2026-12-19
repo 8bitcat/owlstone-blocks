@@ -255,7 +255,7 @@ export function makePlay(G, opts = {}) {
       if (daily) {
         text(c, fest ? t('Vinterpusslet') : t('Dagens pussel'), W / 2, hy + 1, { font: 'big', align: 'center', color: fest ? C.paper : C.gold2, shadow: C.ink2 });
         const gl = S.board.filter((v) => v === B.GOLD).length;
-        text(c, fest ? t('{0} block', S.used) : t('{0} block · mästaren: {1}', S.used, D.par), W / 2, hy + 15, { font: 'small', align: 'center', color: C.cream2 });
+        text(c, fest ? t('{0} block', S.used) : t('{0} block · mästaren: {1}', S.used, D.par), W / 2, hy + 15, { font: 'med', align: 'center', color: C.cream2 });
         icon(c, fest ? 'snowflake' : 'star', W - 40, hy + 2); text(c, String(gl), W - 21, hy + 6, { color: fest ? C.paper : C.gold2 });
       } else {
         text(c, String(S.score), W / 2, hy + 1, { font: 'big', align: 'center', color: C.gold2, shadow: C.ink2 });
