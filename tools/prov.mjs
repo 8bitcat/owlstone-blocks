@@ -42,7 +42,7 @@ const greedy = () => ev(async () => {
 });
 let r = 'ok', n = 0;
 while (r === 'ok' && n < 400) { r = await greedy(); n++; if (n % 20 === 0) await wait(30); }
-await wait(600);
+await wait(1400);   // ramen grånar i 0,7 s innan rutan kommer (a5)
 let open = await ev(() => window.__ob.G.menus.open);
 check(open === 'rescue', `efter ${n} block: räddningsrutan (${open})`);
 // räddningen: byt-block en gång
@@ -53,7 +53,7 @@ const after = await ev(async () => ({ swap: (await import('/js/state.js')).save.
 check(after.swap === before - 1 && after.rescued, `räddningen med byt-block (${before} → ${after.swap}, nya block passar: ${after.fits})`);
 r = 'ok'; n = 0;
 while (r === 'ok' && n < 400) { r = await greedy(); n++; if (n % 20 === 0) await wait(30); }
-await wait(800);
+await wait(1600);
 open = await ev(() => window.__ob.G.menus.open);
 const st = await ev(async () => { const s = (await import('/js/state.js')).save; return { rounds: s.rounds, best: s.best, cur: s.cur, mortar: s.mortar }; });
 check(open === 'over' && st.rounds === 1 && st.best > 0 && !st.cur, `andra gången fast → omgången slut (${open}), rekord ${st.best}, sparad omgång rensad`);

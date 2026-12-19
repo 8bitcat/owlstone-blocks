@@ -43,3 +43,10 @@
 - 2026-12-19 m7 (uppdragen på slutrutan): första gången står «Klara uppdragen för mejslar och byt-block.» under rubriken, och ett klart uppdrag är en guldknapp i full bredd, «Ta emot · <uppdraget>».
 - 2026-12-19 m4 (murbruket): genomgångens andra bubbla säger att raden blev murbruk som bygger kapellet och att mätaren överst visar hur långt man kommit, och mätaren blinkar i 4 s. Den som hoppade över genomgången får samma förklaring vid sin första rad (save.tut.mortar).
 - 2026-12-19 m11 (dagens pussel): raden under rubriken säger «mästaren klarade det på N». Efter två misslyckade försök samma dag (Fast! eller Börja om efter minst ett block) finns knappen Ledtråd, som tänder mästarens nästa drag räknat från brädan som den ser ut (blocks.hintMove). tools/ledtrad-prov.mjs följer ledtrådarna hela vägen och klarar pusslet på 12 block.
+- 2026-12-19 a1–a6 (animationerna), filmade med pausad klocka:
+  - a1: rutorna glider in med en 2 px studs på 0,16 s och tonas ut på 0,12 s när de stängs, utan tryckytor (ui.ghost). Ingen skalning, eftersom det skulle blanda pixelstorlekar.
+  - a2: ett block som inte får plats skakar till där det släpptes och glider tillbaka till facket på 0,12 s.
+  - a3: stenarna studsar 1 px när de landar och stoft yr ut under dem.
+  - a4: nya block glider in från höger, ett i taget.
+  - a5: ramen grånar rad för rad på 0,6 s innan Fullt-rutan kommer (provet väntar nu 1,4 s på rutan).
+  - a6: nytt rekord mitt i omgången ger guldglitter runt poängen, skylten «Nytt rekord!» och Hoo som hoar.

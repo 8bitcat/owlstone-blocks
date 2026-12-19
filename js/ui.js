@@ -121,12 +121,14 @@ let regions = [], down = null, scrolls = new Map(), clipStack = [];
 export const ui = {
   W: 200, H: 435, S: 6, safeT: 0, safeB: 0, t: 0, ctx: null,
   begin() { regions = []; clipStack = []; },
+  ghost: false,   // en ruta som tonas ut ritas utan tryckytor
   hit(x, y, w, h, f, opt = {}) {
+    if (ui.ghost) return;
     const cl = clipStack[clipStack.length - 1];
     if (cl) { const x0 = Math.max(x, cl[0]), y0 = Math.max(y, cl[1]), x1 = Math.min(x + w, cl[0] + cl[2]), y1 = Math.min(y + h, cl[1] + cl[3]); if (x1 <= x0 || y1 <= y0) return; x = x0; y = y0; w = x1 - x0; h = y1 - y0; }
     regions.push({ x, y, w, h, f, opt });
   },
-  block(x = 0, y = 0, w = ui.W, h = ui.H, f = null) { regions.push({ x, y, w, h, f: f || (() => {}), opt: { sound: false, block: true } }); },
+  block(x = 0, y = 0, w = ui.W, h = ui.H, f = null) { if (ui.ghost) return; regions.push({ x, y, w, h, f: f || (() => {}), opt: { sound: false, block: true } }); },
   find(px, py) { for (let i = regions.length - 1; i >= 0; i--) { const r = regions[i]; if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return r; } return null; },
   pointerDown(px, py) { down = ui.find(px, py); return down; },
   tap(px, py) {
@@ -219,5 +221,5 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(29,28,40,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(29,28,40,${a})`; ctx.fillRect(0, -40, ui.W, ui.H + 80); };   // lite utanför: rutan kan vara förskjuten medan den studsar in
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

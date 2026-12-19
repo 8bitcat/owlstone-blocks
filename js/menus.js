@@ -24,6 +24,7 @@ const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const rewardText = (r) => [r.chisel ? t('{0} mejsel', r.chisel) : '', r.swap ? t('{0} byt-block', r.swap) : '', r.mortar ? t('{0} murbruk', r.mortar) : ''].filter(Boolean).join(' · ');
 
 export function makeMenus(G) {
+  let closing = null;   // rutan som just stängts tonas ut på 0,12 s (apprapporten 19 dec, a1)
   let cur = null, arg = null, t0 = 0, time = 0, msg = null, busy = false, tab = 0, step = 0;
   const queue = [];
   const M = {
@@ -40,9 +41,26 @@ export function makeMenus(G) {
       if (name === 'guide') { step = 0; G.st8Once?.('guide_oppnad'); }
       if (name === 'fest') G.st8Once?.('event_start');
     },
-    hide() { const was = cur; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else G.onMenuClosed?.(was); },
+    hide() { const was = cur; if (was && DRAW[was]) closing = { name: was, arg, t: time }; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else G.onMenuClosed?.(was); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
-    draw(c, dt) { time += dt; if (cur && DRAW[cur]) { ui.block(); DRAW[cur](c); } },
+    draw(c, dt) {
+      time += dt;
+      if (closing && (cur || time - closing.t > 0.12)) closing = null;
+      if (closing) {   // tonas ut och sjunker 6 px, utan tryckytor
+        const k = 1 - (time - closing.t) / 0.12, keep = arg;
+        arg = closing.arg; ui.ghost = true; c.save(); c.globalAlpha = Math.max(0, k); c.translate(0, Math.round((1 - k) * 6));
+        try { DRAW[closing.name](c); } finally { c.restore(); ui.ghost = false; arg = keep; }
+      }
+      if (cur && DRAW[cur]) {
+        ui.block();
+        const e = time - t0;
+        if (e < 0.16 && cur !== 'over') {   // växer in med en liten studs: +10 px → 2 px för högt → på plats (hela pixlar)
+          const p = e / 0.16, dy = Math.round(p < 0.7 ? 10 - 12 * (p / 0.7) : -2 + 2 * ((p - 0.7) / 0.3));
+          c.save(); c.globalAlpha = Math.min(1, 0.35 + e / 0.08); c.translate(0, dy);
+          try { DRAW[cur](c); } finally { c.restore(); }
+        } else DRAW[cur](c);
+      }
+    },
   };
   const close = () => { play('close'); M.hide(); };
   const center = (w, h) => [Math.round((ui.W - w) / 2), Math.round(ui.safeT + (ui.H - ui.safeT - ui.safeB - h) / 2)];

@@ -42,7 +42,11 @@ export function makePlay(G, opts = {}) {
   if (S.seed) r.set(S.seed);
   const hold = !daily && hasHold();
   const shape = (id) => (id ? B.SHAPE[id] : null);
+  // animationerna från apprapporten 19 dec: a2 blocket glider tillbaka, a3 landningen, a4 nya block glider in,
+  // a5 ramen grånar innan omgången är slut, a6 rekordet mitt i omgången
+  let back = null, land = null, trayIn = null, greyT = null, stuckAt = 0, recordT = -9;
   function refill() {
+    trayIn = null;   // sätts till klockan vid nästa bildruta
     if (daily) {
       let set = D.seq.slice(S.k, S.k + 3).map((s) => s.id); S.k += 3;
       if (fest && set.length < 3) set = B.deal(S.board, r).map((s) => s.id);   // vinterpusslet: blocken tar aldrig slut, bara platsen
@@ -113,7 +117,11 @@ export function makePlay(G, opts = {}) {
     const before = roomsDone(), gain = pts * (daily ? 1 : mortarMult());
     save.mortar += gain;
     if (roomsDone() > before) roomDone(before);
-    if (S.score > save.best && S.bestAtStart > 0 && !S.recordSaid) { S.recordSaid = true; say(pickSay('record'), 'cheer', 2.6); play('record'); }
+    if (S.score > save.best && S.bestAtStart > 0 && !S.recordSaid) {   // nytt rekord mitt i omgången: glitter vid poängen och Hoo hoar (a6)
+      S.recordSaid = true; recordT = time; say(pickSay('record'), 'cheer', 2.6); play('record');
+      hoo.anim = 'hoot'; hoo.t0 = time; apprentice = { anim: 'cheer', t0: time };
+      if (!banner || time - banner.t0 > 1) banner = { s: t('Nytt rekord!'), t0: time, gold: true };
+    }
     pops.push({ s: '+' + pts, x: cx, y: cy, t0: time });
   }
   function roomDone(i) {
@@ -127,6 +135,7 @@ export function makePlay(G, opts = {}) {
     const res = B.place(S.board, s, gx, gy, 1 + tint);
     if (slot === 3) S.hold = null; else S.tray[slot] = null;
     S.placed++; S.used++; hint = null;
+    land = { at: new Set(s.cells.map(([cx, cy]) => (gy + cy) * 8 + gx + cx)), t: time, dust: s.cells.filter(([cx, cy]) => !s.cells.some(([ax, ay]) => ax === cx && ay === cy + 1)).map(([cx, cy]) => [L.ix + (gx + cx) * CELL, L.iy + (gy + cy + 1) * CELL]) };
     if (s.n >= 5) S.big++;
     play('land');
     const cx = L.ix + (gx + s.w / 2) * CELL, cy = L.iy + (gy + s.h / 2) * CELL;
@@ -163,9 +172,10 @@ export function makePlay(G, opts = {}) {
     if (!anyFits() || (daily && !fest && S.k > B.DAILY_MAX && S.tray.every((x) => !x))) stuck();
     store();
   }
-  function stuck() {
+  function stuck(now = false) {
+    if (!now) { if (greyT == null) { greyT = time; stuckAt = time + 0.7; } return; }   // a5: ramen grånar rad för rad först (0,6 s)
     if (daily) { over = true; play('over'); addTry(); G.menus.show('dailyfail', { used: S.used, par: D.par, fest, retry: () => G.goto('play', again) }); return; }
-    if (!S.rescued) { G.menus.show('rescue', { chisel: () => { S.rescued = true; startChisel(true); }, swap: () => { S.rescued = true; doSwap(true); }, end: () => finish() }); return; }
+    if (!S.rescued) { G.menus.show('rescue', { chisel: () => { S.rescued = true; greyT = null; startChisel(true); }, swap: () => { S.rescued = true; greyT = null; doSwap(true); }, end: () => finish() }); return; }
     finish();
   }
   function finish() {
@@ -255,6 +265,8 @@ export function makePlay(G, opts = {}) {
     endNow() { if (!daily) finish(); },
     draw(c, dt) {
       time += dt; layout();
+      if (trayIn === null) trayIn = time;
+      if (stuckAt && time >= stuckAt && !G.menus.open) { stuckAt = 0; stuck(true); }
       const W = ui.W;
       // bakgrund: kvällshimmel bakom ett mörkt stenvalv
       drawSky(c, W, ui.H, time);
@@ -272,6 +284,10 @@ export function makePlay(G, opts = {}) {
         icon(c, fest ? 'snowflake' : 'star', W - 40, hy + 2); text(c, String(gl), W - 21, hy + 6, { color: fest ? C.paper : C.gold2 });
       } else {
         text(c, String(S.score), W / 2, hy + 1, { font: 'big', align: 'center', color: C.gold2, shadow: C.ink2 });
+        if (time - recordT < 1.4) {   // a6: guldglitter runt poängen när rekordet slås
+          const sp = spr('fx_spark'), e = time - recordT;
+          for (let k = 0; k < 6; k++) { const a = k * 1.047 + e * 2, rr = 14 + e * 8, x = Math.round(W / 2 + Math.cos(a) * rr * 1.4), y = Math.round(hy + 6 + Math.sin(a) * rr * 0.6); if (sp) draw(c, 'fx_spark', x - (sp.w >> 1), y - (sp.h >> 1), Math.floor(e * 12 + k) % sp.frames); else { c.fillStyle = C.gold2; c.fillRect(x, y, 2, 2); } }
+        }
         icon(c, 'trophy', W - 54, hy); text(c, String(Math.max(save.best, S.score)), W - 36, hy + 4, { font: 'small', color: C.cream2 });
         // rummets mätare
         const i = curRoom(), done = allDone();
@@ -294,7 +310,8 @@ export function makePlay(G, opts = {}) {
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
         const v = S.board[y * 8 + x], X = L.ix + x * CELL, Y = L.iy + y * CELL;
         if (!draw(c, 'cell' + BIG, X, Y, curStoneIx())) { c.fillStyle = (x + y) % 2 ? '#3b4556' : '#353e4e'; c.fillRect(X, Y, CELL, CELL); }
-        if (v) drawStone(c, X, Y, v);
+        if (v) drawStone(c, X, Y - (land && time - land.t < 0.07 && land.at.has(y * 8 + x) ? 1 : 0), v);   // a3: 1 px studs
+        if (v && greyT != null && y < (time - greyT) / 0.6 * 8) { c.fillStyle = 'rgba(70,68,80,0.6)'; c.fillRect(X, Y, CELL, CELL); }   // a5
         if (glowRow.has(y) || glowCol.has(x)) glow(c, X, Y, 0.45 + Math.sin(time * 10) * 0.2);
       }
       // ledtråden: mästarens nästa drag lyser (rutorna i ramen och blocket på hyllan)
@@ -316,6 +333,12 @@ export function makePlay(G, opts = {}) {
         if (s) { if (fr >= s.frames) return false; draw(c, 'fx_dust', f.x + ((CELL - s.w) >> 1), f.y + ((CELL - s.h) >> 1), fr); return true; }
         if (e > 0.4) return false; c.globalAlpha = 1 - e / 0.4; drawStone(c, f.x, f.y + e * 20, f.v); c.globalAlpha = 1; return true;
       });
+      // a3: stoft som yr ut åt sidorna under stenarna som landat (hela pixlar, 0,3 s)
+      if (land && time - land.t < 0.3) {
+        const e = time - land.t, k = e / 0.3, d = Math.round(2 + k * 6);
+        c.fillStyle = `rgba(232,220,192,${(0.9 * (1 - k)).toFixed(2)})`;
+        for (const [x, y] of land.dust) { c.fillRect(x - d, y - 2 - Math.round(k * 3), 2, 2); c.fillRect(x + CELL - 2 + d, y - 2 - Math.round(k * 3), 2, 2); c.fillRect(x + (CELL >> 1) - 1, y - Math.round(k * 2), 1, 1); }
+      }
       c.restore();
       // Abbot Hoo sitter på ramens vänstra hörn
       drawHoo(c, L.bx + 18, L.by + 6);
@@ -327,8 +350,15 @@ export function makePlay(G, opts = {}) {
         if (sl.hold) { nine(c, 'slot', sl.x + 4, sl.y + 2, sl.w - 8, sl.h - 14, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(29,28,40,0.5)'; cc.fillRect(X, Y, W2, H2); }); }
         const s = trayShape(i);
         if (!s || (drag && drag.slot === i)) return;
-        const ok = B.fits(S.board, s), sw = s.w * L.tc, shh = s.h * L.tc;
-        drawShape(c, s, Math.round(sl.x + (sl.w - sw) / 2), Math.round(sl.y + (sl.h - 12 - shh) / 2), true, ok ? 1 : 0.35);
+        const ok = B.fits(S.board, s), sw = s.w * L.tc, shh = s.h * L.tc, hx = Math.round(sl.x + (sl.w - sw) / 2), hy2 = Math.round(sl.y + (sl.h - 12 - shh) / 2);
+        if (back && back.slot === i && time - back.t < 0.2) {   // a2: skakar till där det släpptes och glider sedan tillbaka till facket
+          const e = time - back.t;
+          if (e < 0.08) drawShape(c, s, Math.round(back.x) + (Math.floor(e * 75) % 2 ? 2 : -2), Math.round(back.y), false, 0.9);
+          else { const k = (e - 0.08) / 0.12, q = 1 - (1 - k) * (1 - k); drawShape(c, s, Math.round(back.x + (hx - back.x) * q), Math.round(back.y + (hy2 - back.y) * q), false, 0.9); }
+          return;
+        }
+        const ie = time - trayIn - i * 0.07, ox = !sl.hold && ie < 0.18 ? Math.round(Math.pow(1 - Math.max(0, ie) / 0.18, 2) * (ui.W - sl.x + 4)) : 0;   // a4: nya block glider in från höger, ett i taget
+        drawShape(c, s, hx + ox, hy2, true, ok ? 1 : 0.35);
       });
       if (hold) {   // Stenhuggarens verktyg: fjärde facket är till för att lägga undan ett block (apprapporten 19 dec, u5)
         const sl = L.slots[3];
@@ -424,7 +454,7 @@ export function makePlay(G, opts = {}) {
       if (tg.ok) { placeAt(d.slot, tg.gx, tg.gy); return; }
       // till fjärde facket (lägg undan)
       if (hold && d.slot !== 3 && !S.hold) { const sl = L.slots[3]; if (x >= sl.x - 6 && x < sl.x + sl.w + 6 && y >= sl.y - 30 && y < sl.y + sl.h + 10) { S.hold = S.tray[d.slot]; S.tray[d.slot] = null; play('land'); if (S.tray.every((v) => !v)) refill(); if (!anyFits()) stuck(); store(); return; } }
-      if (Math.abs(x - d.sx) + Math.abs(y - d.sy) > 10) play('fel');
+      if (Math.abs(x - d.sx) + Math.abs(y - d.sy) > 10) { play('fel'); back = { slot: d.slot, x: tg.px, y: tg.py, t: time }; }
     },
   };
   function glow(c, x, y, a) {
@@ -451,7 +481,7 @@ export function makePlay(G, opts = {}) {
     if (s) { drawFoot(c, 'owl_hoo', x, y, animFrame('owl_hoo', anim, time - (anim === 'idle' || anim === 'talk' ? 0 : hoo.t0), anim === 'cheer' || anim === 'hoot')); return; }
     c.fillStyle = '#8c6743'; c.fillRect(x - 10, y - 26, 20, 24); c.fillStyle = '#f7d57f'; c.fillRect(x - 7, y - 20, 5, 5); c.fillRect(x + 2, y - 20, 5, 5);
   }
-  window.__ob.play = { hint: () => hint, S, D, placeAt: (i, gx, gy) => placeAt(i, gx, gy), anyFits, finish: () => finish(), layout: () => L, tray: () => S.tray.slice(),
+  window.__ob.play = { hint: () => hint, stuck: () => stuck(), S, D, placeAt: (i, gx, gy) => placeAt(i, gx, gy), anyFits, finish: () => finish(), layout: () => L, tray: () => S.tray.slice(),
     // skärmbilderna: håll block i i luften så att det landar på (gx, gy)
     dragTo: (i, gx, gy) => { const s = trayShape(i); drag = { slot: i, s, sx: 0, sy: 0, x: L.ix + gx * CELL + (s.w * CELL) / 2, y: L.iy + gy * CELL + s.h * CELL + 22 }; },
     say: (s, face) => say(s, face, 99) };
