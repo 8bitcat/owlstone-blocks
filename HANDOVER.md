@@ -1,6 +1,14 @@
-# Owlstone Blocks – överlämning (pausad 2026-12-15 ~22:30, tornet: «pausa så vi kan flytta allt»)
+# Owlstone Blocks – överlämning (uppdaterad 2026-12-19)
 
-> **⚠ FÖRE BYGGE 2:** `tools/prov.mjs` faller i WIP-koden för vinterhändelsen (steg 3, dagens pussel: `window.__ob.play.D` = null). Rätta det, och kör `tools/ljud-status0-prov.mjs`, innan något byggs.
+## Läget 19 dec
+- Apprapporten (5 flikar) är byggd: u1–u7, m4, m7, m11, a1–a6, p1–p6 klara (se BESLUT.md). s1–s6 går som
+  självuppdatering (Capgo) när 1.0 är ute. Rapporten: https://kingensdator.taildec823.ts.net/rapport/owlstone-blocks/
+- 15 språk i spelet och i App Store (namnet «Stone Block Puzzle: 8x8 Grid» enligt NAMNVAL, undertiteln översatt).
+- Game Center skapat i ASC (3 topplistor, 16 prestationer, 15 språk, påslaget för 1.0). Köpen på 15 språk.
+- 1.0 bygge 2 VALID, i TestFlight (Carl INSTALLED), kopplat till 1.0. Likhetskollen: högst 14 % (Tipsy Tug, Greenhouse).
+- Händelsen «Vinterljus i klostret» ligger som utkast (6849489387) med bilder på 15 språk. **Efter godkännandet:**
+  `node app/tools/asc-event.mjs skapa vinter --start <nu + 1 h>` och `… skicka vinter`; PPO «Klostret först» med
+  app/tools/asc-ppo.mjs (`skapa` / `inskick` / `starta`).
 
 ## Ljudfelet på iPhone (16 dec, superprio, LJUDFIX-16-DEC.md) – rättat, följer med bygge 2
 - 7b3b4eb: `js/sound.js` godtar status 0 från Capacitors filserver. Det är spelets enda ljudhämtning (grep `\.ok` i js/:

@@ -97,7 +97,7 @@
    "min": 1,
    "max": 99,
    "recurring": {
-    "start": "2026-12-16T00:00:00Z",
+    "start": "2026-12-20T00:00:00Z",
     "duration": "PT24H",
     "rule": "FREQ=DAILY;INTERVAL=1"
    }

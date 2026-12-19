@@ -137,7 +137,7 @@ async function appversioner() { return alla(`/v1/apps/${APPID}/appStoreVersions?
 const vstate = (v) => v.attributes.appStoreState || v.attributes.appVersionState;
 async function redigerbarVersion() {
   const vs = await appversioner(), onskad = opt('version', '');
-  const kand = vs.filter((v) => (!onskad || v.attributes.versionString === onskad) && /PREPARE_FOR_SUBMISSION|DEVELOPER_REJECTED|^REJECTED|METADATA_REJECTED|INVALID_BINARY/.test(vstate(v)));
+  const kand = vs.filter((v) => (!onskad || v.attributes.versionString === onskad) && /PREPARE_FOR_SUBMISSION|DEVELOPER_REJECTED|^REJECTED|METADATA_REJECTED|INVALID_BINARY|READY_FOR_REVIEW/.test(vstate(v)));
   return { v: kand[0] || null, vs };
 }
 
@@ -305,7 +305,8 @@ async function inskick() {
   if (!rs) rs = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APPID) } } })).data;
   const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?limit=50`);
   if (!items.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) {
-    await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersion: rel('appStoreVersions', v.id) } } });
+    try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersion: rel('appStoreVersions', v.id) } } }); }
+    catch (e) { if (!/already added/.test(e.message)) throw e; }   // redan i utkastet (listan utan include visar inte kopplingen)
     console.log(`✓ version ${v.attributes.versionString} i inskicket ${rs.id.slice(0, 8)}`);
   }
   const iInskick = new Set(items.flatMap((i) => [i.relationships?.gameCenterLeaderboardVersion?.data?.id, i.relationships?.gameCenterAchievementVersion?.data?.id]).filter(Boolean));

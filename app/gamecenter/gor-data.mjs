@@ -31,7 +31,7 @@ const POANG = { first_line: 10, combo_3: 30, lines_3: 40, score_1000: 30, score_
 const LBX = {
   best_score: { sort: 'DESC', min: 1, max: 999999 },
   lines: { sort: 'DESC', min: 1, max: 9999999 },
-  daily: { sort: 'ASC', min: 1, max: 99, recurring: { start: '2026-12-16T00:00:00Z', duration: 'PT24H', rule: 'FREQ=DAILY;INTERVAL=1' } },
+  daily: { sort: 'ASC', min: 1, max: 99, recurring: { start: '2026-12-20T00:00:00Z', duration: 'PT24H', rule: 'FREQ=DAILY;INTERVAL=1' } },
 };
 
 // språken som har alla texter
