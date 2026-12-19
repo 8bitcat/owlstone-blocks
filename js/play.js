@@ -62,7 +62,7 @@ export function makePlay(G, opts = {}) {
   // ---------- effekter och tillstånd för ritningen ----------
   let time = 0, drag = null, fx = [], pops = [], blobs = [], shake = 0, mode = null, over = false, banner = null;
   let hoo = { anim: 'idle', t0: 0, say: null, sayT: 0, queue: [] }, apprentice = { anim: 'idle', t0: 0 };
-  let tightSaid = false, roomFlash = 0;
+  let tightSaid = false, meterBlink = -9, roomFlash = 0;
   store();
   // en sparad omgång där inget får plats (appen stängdes i räddningsrutan): fråga igen
   setTimeout(() => { if (!over && !anyFits()) stuck(); }, 400);
@@ -141,7 +141,11 @@ export function makePlay(G, opts = {}) {
     questEvent({ lines: res.lines, multi: res.lines >= 2 ? 1 : 0, combo: res.lines ? S.combo : 0, placed: 1, big: s.n >= 5 ? 1 : 0 });
     if (!daily) gcMove({ lines: res.lines, combo: res.lines ? S.combo : 0 });   // Game Center: första raden, kombo, tre på en gång
     // genomgången: nästa pratbubbla när första raden är rensad
-    if (S.tut === 1 && res.lines) { S.tut = 2; save.tut.done = 1; persist(); G.st8Once('intro_klar'); const f = hoo.queue.shift(); if (f) say(f.s, f.face || 'think', 4.5); }
+    if (S.tut === 1 && res.lines) { S.tut = 2; save.tut.done = 1; save.tut.mortar = 1; persist(); G.st8Once('intro_klar'); meterBlink = time; const f = hoo.queue.shift(); if (f) say(f.s, f.face || 'think', 5.5); }
+    else if (res.lines && !daily && !save.tut.mortar) {   // första murbruket för den som hoppade över genomgången (apprapporten 19 dec, m4)
+      save.tut.mortar = 1; persist(); meterBlink = time;
+      say(t('Murbruket bygger {0}. Mätaren överst visar hur långt du kommit.', t(ROOMS[curRoom()].name).toLowerCase()), 'think', 5.5);
+    }
     else if (S.tut === 1) say(t('Släpp blocket där det lyser, så blir raden hel.'), 'talk', 99);   // lade någon annanstans: samma uppgift igen
     if (daily && res.gold && !S.board.includes(B.GOLD)) return dailyWin();
     if (S.tray.every((x) => !x)) refill();
@@ -265,6 +269,7 @@ export function makePlay(G, opts = {}) {
         const label = done ? t('Klostret är helt') : `${t(ROOMS[i].name).toUpperCase()} ${roomPct(i)}%`;
         const bw0 = 96, bx0 = Math.round((W - bw0) / 2);
         bar(c, bx0, hy + 15, bw0, done ? upkeepFrac() : roomFrac(i), 8, !done && roomFrac(i) > 0.85);
+        if (time - meterBlink < 4 && Math.floor((time - meterBlink) * 4) % 2 === 0) { c.strokeStyle = C.gold2; c.lineWidth = 1; c.strokeRect(bx0 - 1.5, hy + 13.5, bw0 + 3, 11); }   // mätaren blinkar när murbruket förklaras (m4)
         if (time - roomFlash < 1.2) { c.fillStyle = `rgba(255,231,163,${0.6 * (1 - (time - roomFlash) / 1.2)})`; c.fillRect(bx0, hy + 15, bw0, 8); }
         text(c, fit(label, 120, 'small'), W / 2, hy + 25, { font: 'small', align: 'center', color: C.cream2 });
         if (mortarMult() > 1) text(c, '×2', bx0 + bw0 + 4, hy + 16, { font: 'small', color: C.gold2 });

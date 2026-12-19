@@ -3,7 +3,7 @@
 export const TUTORIAL = [
   // första bubblan säger vad spelaren ska göra innan hen gör det (apprapporten 19 dec, u2)
   { s: 'Hoo! Välkommen, lärling. Dra stenblocket från hyllan och släpp det där det lyser.', face: 'cheer' },
-  { s: 'Fint! En hel rad eller kolumn hissas upp och blir murbruk till kapellet.', face: 'think' },
+  { s: 'Fint! Raden blev murbruk. Det bygger kapellet, och mätaren överst visar hur långt du kommit.', face: 'think' },
   { s: 'Får inget block plats är omgången slut. Men murbruket du samlat finns kvar!' },
 ];
 // guiden «Så spelar du» (Inställningar): fem steg, med bilder ur spelets egna sprites och knapparnas namn

@@ -41,3 +41,4 @@
 - 2026-12-19 u6 (krysset): rutorna är skärmen minus 18 px (förut 10), så krysset hamnar inom skärmen. tools/kant-prov.mjs öppnar alla rutor på 375/390/402/430 pt och räknar tryckytor utanför: 0.
 - 2026-12-19 u7 (text och flikar): uppdragen, «Sedan: …», rekordraden, serien, butikens beskrivningar och dagens rad under rubriken använder mellanstorleken. Klostrets flikar är 24 px höga. Vinterljus-rutans och dagens förklaringstext står kvar i minsta storleken, eftersom de annars inte får plats på 375 pt.
 - 2026-12-19 m7 (uppdragen på slutrutan): första gången står «Klara uppdragen för mejslar och byt-block.» under rubriken, och ett klart uppdrag är en guldknapp i full bredd, «Ta emot · <uppdraget>».
+- 2026-12-19 m4 (murbruket): genomgångens andra bubbla säger att raden blev murbruk som bygger kapellet och att mätaren överst visar hur långt man kommit, och mätaren blinkar i 4 s. Den som hoppade över genomgången får samma förklaring vid sin första rad (save.tut.mortar).
