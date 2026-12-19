@@ -4,12 +4,12 @@ Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta ru
 
 **Name**
 ```
-Owlstone Blocks
+Stone Block Puzzle: 8x8 Grid
 ```
 
 **Subtitle**
 ```
-Bygg ett kloster rad för rad
+Lugnt hjärnspel utan tidspress
 ```
 
 **Promotional Text**

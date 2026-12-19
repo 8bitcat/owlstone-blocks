@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Owlstone Blocks
+Stone Block Puzzle: 8x8 Grid
 ```
 
 **Subtitle**
 ```
-Build an abbey, line by line
+Relaxing brain game, no timer
 ```
 
 **Promotional Text**

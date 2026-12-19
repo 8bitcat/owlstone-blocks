@@ -11,9 +11,9 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8982;
+const PORT = +(process.env.PORT || 8982);
 const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
-let only = arg('only'); const lang = process.argv.includes('--en') ? 'en' : 'sv';
+let only = arg('only'); const lang = arg('lang') || (process.argv.includes('--en') ? 'en' : 'sv');
 const SIZES = {
   iphone: { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   mini: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
@@ -27,7 +27,7 @@ const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'iphone65', 'ip
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // spara-läge: genomgången klar, en bit in i klostret
-const seed = (page, mortar, film = 99) => page.evaluate(async ([m, f]) => { const st = await import('/js/state.js'); Object.assign(st.save, { mortar: m, film: f, tut: { done: 1 }, cur: null, best: 2140, rounds: 14, days: ['a', 'b', 'c', 'd', 'e'], sessions: 6 }); st.persist(); }, [mortar, film]);
+const seed = (page, mortar, film = 99) => page.evaluate(async ([m, f]) => { const st = await import('/js/state.js'); Object.assign(st.save, { mortar: m, film: f, tut: { done: 1, start: 2, coachS: 99, quests: 1, mortar: 1 }, cur: null, best: 2140, rounds: 14, days: ['a', 'b', 'c', 'd', 'e'], sessions: 6 }); st.persist(); }, [mortar, film]);
 // en spelplan mitt i en omgång: rad 6 och 7 saknar två stenar, o2 på (2,6) rensar båda
 const BOARD = ['11.2233.', '1..2.33.', '44.....2', '4..1...2', '333.1.22', '..2...4.', '41..2134', '32..4412'];
 async function board(page, tray = ['o2', 'l4b', 'i3v'], score = 1260) {
@@ -74,7 +74,7 @@ for (const sz of sizes) {
   for (const [name, f] of Object.entries(SCENES)) {
     if (only && !only.split(',').includes(name)) continue;
     await f(page);
-    await page.screenshot({ path: path.join(OUT, `${sz}-${name}${lang === 'en' ? '-en' : ''}.png`) });
+    await page.screenshot({ path: path.join(OUT, `${sz}-${name}${lang === 'sv' ? '' : '-' + lang}.png`) });
     console.log('✓', sz, name);
   }
   await ctx.close();

@@ -280,7 +280,9 @@ export function makePlay(G, opts = {}) {
       if (daily) {
         text(c, fest ? t('Vinterpusslet') : t('Dagens pussel'), W / 2, hy + 1, { font: 'big', align: 'center', color: fest ? C.paper : C.gold2, shadow: C.ink2 });
         const gl = S.board.filter((v) => v === B.GOLD).length;
-        text(c, fest ? t('{0} block', S.used) : fit(t('{0} block · mästaren klarade det på {1}', S.used, D.par), W - 84, 'med'), W / 2, hy + 15, { font: 'med', align: 'center', color: C.cream2 });
+        const sub = fest ? t('{0} block', S.used) : t('{0} block · mästaren klarade det på {1}', S.used, D.par), subF = tw(sub, 'med') <= W - 84 ? 'med' : 'small';   // smala skärmar och långa språk: den mindre stilen
+        if (subF === 'med' || tw(sub, 'small') <= W - 84) text(c, sub, W / 2, hy + 15, { font: subF, align: 'center', color: C.cream2 });
+        else wrap(sub, W - 84, 'small').slice(0, 2).forEach((l, j) => text(c, fit(l, W - 84, 'small'), W / 2, hy + 13 + j * 7, { font: 'small', align: 'center', color: C.cream2 }));
         icon(c, fest ? 'snowflake' : 'star', W - 40, hy + 2); text(c, String(gl), W - 21, hy + 6, { color: fest ? C.paper : C.gold2 });
       } else {
         text(c, String(S.score), W / 2, hy + 1, { font: 'big', align: 'center', color: C.gold2, shadow: C.ink2 });
@@ -362,14 +364,15 @@ export function makePlay(G, opts = {}) {
       });
       if (hold) {   // Stenhuggarens verktyg: fjärde facket är till för att lägga undan ett block (apprapporten 19 dec, u5)
         const sl = L.slots[3];
-        text(c, t('Lägg undan'), sl.x + sl.w / 2, sl.y - 7, { font: 'small', align: 'center', color: C.cream2 });
+        const ld = t('Lägg undan'), lw = tw(ld, 'small');
+        text(c, ld, Math.max(2 + lw / 2, Math.min(sl.x + sl.w / 2, ui.W - 2 - lw / 2)), sl.y - 7, { font: 'small', align: 'center', color: C.cream2 });
       }
       if (L.lock) {   // låst fjärde fack → butiken med verktyget markerat
         const k = L.lock;
         nine(c, 'slot', k.x, k.y, k.w, k.h - 8, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(29,28,40,0.5)'; cc.fillRect(X, Y, W2, H2); });
         const iy = k.y + ((k.h - 8) >> 1) - 14;
         icon(c, 'lock', k.x + (k.w >> 1) - 8, iy);
-        wrap(t('Fjärde facket'), k.w - 2, 'small').slice(0, 3).forEach((l, j) => text(c, l, k.x + (k.w >> 1), iy + 19 + j * 7, { font: 'small', align: 'center', color: C.cream2 }));
+        wrap(t('Fjärde facket'), k.w - 2, 'small').slice(0, 3).forEach((l, j) => text(c, fit(l, k.w - 2, 'small'), k.x + (k.w >> 1), iy + 19 + j * 7, { font: 'small', align: 'center', color: C.cream2 }));
         ui.hit(k.x, k.y, k.w, k.h, () => G.menus.show('shop', 'verktyg'));
       }
       // ---------- hjälpmedlen ----------

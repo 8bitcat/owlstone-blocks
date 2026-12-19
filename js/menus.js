@@ -183,7 +183,7 @@ export function makeMenus(G) {
         if (big && !own) kistaBild(c, p.x + 24, yy + rowH - 4 - KISTA_H - 2, p.w - 24 - 64, false);
         const bw = 56;
         if (own) icon(c, 'check', p.x + p.w - 36, yy + rowH - 28);
-        else button(c, p.x + p.w - bw - 4, yy + rowH - 30, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), () => doBuy(k), { color: big ? 'gold' : 'moss', font: 'med' });
+        else button(c, p.x + p.w - bw - 4, yy + rowH - 30, bw, 22, fit(canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), bw - 8, 'med'), () => doBuy(k), { color: big ? 'gold' : 'moss', font: 'med' });
         yy += rowH;
       }
       button(c, p.x + 16, yy + 2, p.w - 32, 20, t('Återställ köp'), doRestore, { color: 'parch', icon: 'restore', font: 'med' });
@@ -377,7 +377,7 @@ export function makeMenus(G) {
           nine(c, sel ? 'panel_parch' : 'panel_stone', p.x, yy, p.w, 32, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.cream : C.stone3; cc.fillRect(X, Y, W2, H2); });
           for (let k = 0; k < 4; k++) draw(c, 'stone_' + s.id, p.x + 6 + k * 17, yy + 8, k);
           text(c, t(s.name), p.x + 80, yy + 6, { color: C.ink });
-          text(c, open ? (sel ? t('Vald') : t('Tryck för att välja')) : t('Låses upp efter {0} rum', s.need), p.x + 80, yy + 17, { font: 'small', color: open ? C.moss3 : C.stone4 });
+          text(c, fit(open ? (sel ? t('Vald') : t('Tryck för att välja')) : t('Låses upp efter {0} rum', s.need), p.w - 84 - (open ? 0 : 20), 'small'), p.x + 80, yy + 17, { font: 'small', color: open ? C.moss3 : C.stone4 });
           if (!open) icon(c, 'lock', p.x + p.w - 20, yy + 8);
           ui.hit(p.x, yy, p.w, 32, () => { if (!open) { M.show('shop', 'kista'); return; } save.stone = s.id; persist(); play('land'); }, { sound: 'click' });
         });
