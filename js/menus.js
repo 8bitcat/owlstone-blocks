@@ -185,12 +185,22 @@ export function makeMenus(G) {
       const k = arg, pr = PRODUCTS[k], w = PW(), h = 168, [x, y] = center(w, h), p = panel(c, x, y, w, h, t(pr.name), close);
       for (let i = 0; i < 5; i++) { const a = i * 1.26 + time, rr = 22; draw(c, 'fx_spark', x + w / 2 + Math.cos(a) * rr - 4, p.y + 14 + Math.sin(a) * 9 - 4, Math.floor(time * 6 + i)); }
       icon(c, pr.icon, x + w / 2 - 8, p.y + 6);
-      const why = k === 'larling' ? t('Snabbare till nästa rum: hjälpmedel när det blir trångt, och dubbelt murbruk i tre dagar.') : k === 'verktyg' ? t('Ett fjärde fack för alltid. Lägg undan ett block till senare och se nästa block i förväg.') : t('Hela klostrets färg: alla stensorter och ugglor, fjärde facket, 40 hjälpmedel och dubbelt murbruk för alltid.');
+      const why = k === 'verktyg' && save.offers.prov === 'klar' ? t('Behåll facket för alltid. Lägg undan ett block till senare och se nästa block i förväg.') : k === 'larling' ? t('Snabbare till nästa rum: hjälpmedel när det blir trångt, och dubbelt murbruk i tre dagar.') : k === 'verktyg' ? t('Ett fjärde fack för alltid. Lägg undan ett block till senare och se nästa block i förväg.') : t('Hela klostrets färg: alla stensorter och ugglor, fjärde facket, 40 hjälpmedel och dubbelt murbruk för alltid.');
       para(c, why, p.x, p.y + 28, p.w, { align: 'center', color: C.ink });
       if (k === 'larling' && save.offers.larling) { const left = save.offers.larling + 72 * 3600e3 - Date.now(); if (left > 0) text(c, t('Erbjudandet gäller {0} h till', Math.ceil(left / 3600e3)), x + w / 2, p.y + 74, { font: 'small', align: 'center', color: C.red2 }); }
       button(c, p.x + 10, p.y + p.h - 52, p.w - 20, 26, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), async () => { if (await doBuy(k)) M.hide(); }, { color: 'gold', font: 'big' });
       button(c, p.x + 30, p.y + p.h - 22, p.w - 60, 20, t('Inte nu'), close, { color: 'parch', font: 'med' });
       msgLine(c, p.x, y + h + 4, p.w);
+    },
+
+    // prova fjärde facket gratis en omgång (efter tredje omgången, en gång)
+    prova(c) {
+      dim(c);
+      const w = PW(), h = 150, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Prova gratis'), () => { close(); });
+      icon(c, 'tools', x + w / 2 - 8, p.y + 2);
+      para(c, t('Prova Stenhuggarens verktyg en omgång: ett fjärde fack där du kan lägga undan ett block till senare.'), p.x, p.y + 22, p.w, { align: 'center', color: C.ink });
+      button(c, p.x + 10, p.y + p.h - 50, p.w - 20, 24, t('Prova nu'), () => { save.offers.prov = 'nu'; persist(); M.hide(); G.st8Once?.('prova_verktyg_ja'); G.goto('play', { fresh: true }); }, { color: 'gold', icon: 'tools', font: 'med' });
+      button(c, p.x + 30, p.y + p.h - 22, p.w - 60, 20, t('Inte nu'), close, { color: 'parch', font: 'med' });
     },
 
     gift(c) {

@@ -90,7 +90,9 @@ const G = {
   afterRound(r) {
     const now = Date.now(), o = save.offers;
     let next = null;
-    if (save.rounds >= 2 && canAsk()) next = () => G.menus.show('notis');
+    if (o.prov === 'nu') { o.prov = 'klar'; if (!owns('verktyg')) { o.verktyg = now; next = () => { G.menus.show('offer', 'verktyg'); G.st8Once('erbjudande_verktyg_prov'); }; } }   // provomgången är slut: behåll facket
+    else if (save.rounds >= 2 && canAsk()) next = () => G.menus.show('notis');
+    else if (save.rounds >= 3 && !owns('verktyg') && !o.prov) { o.prov = 'fragad'; next = () => { G.menus.show('prova'); G.st8Once('prova_verktyg_visad'); }; }
     else if (save.sessions >= 2 && save.rounds >= 4 && !o.larling) { o.larling = now; next = () => { G.menus.show('offer', 'larling'); G.st8Once('erbjudande_larling'); }; }
     else if (r.record && save.rounds >= 3 && !owns('verktyg') && (!o.verktyg || now - o.verktyg > 3 * DAY)) { o.verktyg = now; next = () => { G.menus.show('offer', 'verktyg'); G.st8Once('erbjudande_verktyg'); }; }
     else if (roomsDone() >= 3 && !owns('kista') && (!o.kista || now - o.kista > 7 * DAY)) { o.kista = now; next = () => { G.menus.show('offer', 'kista'); G.st8Once('erbjudande_kista'); }; }

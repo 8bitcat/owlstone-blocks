@@ -19,7 +19,8 @@ export const kop = read();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ingen lagring */ } }
 // kistan ger också verktyget
 export const owns = (k) => !!kop.own[k] || (k !== 'kista' && !!kop.own.kista && (PRODUCTS.kista.gives.includes(k) || k === 'kista'));
-export const hasHold = () => owns('verktyg');
+// fjärde facket: köpt, eller under provomgången (apprapporten 19 dec, p3: «Prova Stenhuggarens verktyg en omgång»)
+export const hasHold = () => owns('verktyg') || save.offers?.prov === 'nu';
 // dubbelt murbruk: kistan för alltid, lärlingspaketet i 3 dagar
 export const mortarMult = (now = Date.now()) => (owns('kista') || (save.dblUntil || 0) > now ? 2 : 1);
 
