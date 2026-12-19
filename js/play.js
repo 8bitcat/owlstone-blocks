@@ -311,15 +311,16 @@ export function makePlay(G, opts = {}) {
         const ok = B.fits(S.board, s), sw = s.w * L.tc, shh = s.h * L.tc;
         drawShape(c, s, Math.round(sl.x + (sl.w - sw) / 2), Math.round(sl.y + (sl.h - 12 - shh) / 2), true, ok ? 1 : 0.35);
       });
-      if (hold) {   // nästa block i förväg (Stenhuggarens verktyg)
-        const sl = L.slots[3], nx = S.next?.[0] ? shape(S.next[0]) : null;
-        text(c, t('Nästa'), sl.x + sl.w / 2, sl.y - 7, { font: 'small', align: 'center', color: C.cream2 });
-        if (nx && !S.hold) { c.globalAlpha = 0.5; drawShape(c, nx, Math.round(sl.x + (sl.w - nx.w * L.tc) / 2), Math.round(sl.y + (sl.h - 12 - nx.h * L.tc) / 2), true); c.globalAlpha = 1; }
+      if (hold) {   // Stenhuggarens verktyg: fjärde facket är till för att lägga undan ett block (apprapporten 19 dec, u5)
+        const sl = L.slots[3];
+        text(c, t('Lägg undan'), sl.x + sl.w / 2, sl.y - 7, { font: 'small', align: 'center', color: C.cream2 });
       }
       if (L.lock) {   // låst fjärde fack → butiken med verktyget markerat
         const k = L.lock;
         nine(c, 'slot', k.x, k.y, k.w, k.h - 8, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(29,28,40,0.5)'; cc.fillRect(X, Y, W2, H2); });
-        icon(c, 'lock', k.x + (k.w >> 1) - 8, k.y + ((k.h - 8) >> 1) - 8);
+        const iy = k.y + ((k.h - 8) >> 1) - 14;
+        icon(c, 'lock', k.x + (k.w >> 1) - 8, iy);
+        wrap(t('Fjärde facket'), k.w - 2, 'small').slice(0, 3).forEach((l, j) => text(c, l, k.x + (k.w >> 1), iy + 19 + j * 7, { font: 'small', align: 'center', color: C.cream2 }));
         ui.hit(k.x, k.y, k.w, k.h, () => G.menus.show('shop', 'verktyg'));
       }
       // ---------- hjälpmedlen ----------
@@ -327,6 +328,14 @@ export function makePlay(G, opts = {}) {
         const by = L.py;
         button(c, 8, by, 62, 22, String(save.chisel), () => (mode?.k === 'chisel' ? (mode = null) : startChisel()), { color: mode?.k === 'chisel' ? 'gold' : 'stone', icon: 'chisel', font: 'med' });
         button(c, 74, by, 62, 22, String(save.swap), () => doSwap(), { color: 'stone', icon: 'swap', font: 'med' });
+        const nx = hold && S.next?.[0] ? shape(S.next[0]) : null;
+        if (nx) {   // nästa block för sig, bredvid hjälpmedlen: 4 px-rutor ritade direkt, ingen skalning
+          const nxX = 142, lw = tw(t('Nästa'), 'small');
+          text(c, t('Nästa'), nxX, by + 8, { font: 'small', color: C.cream, outline: C.ink2 });
+          const ox = nxX + lw + 4, oy = by + 11 - nx.h * 2;
+          for (const [cx, cy] of nx.cells) { c.fillStyle = C.ink2; c.fillRect(ox + cx * 4 - 1, oy + cy * 4 - 1, 5, 5); }
+          for (const [cx, cy] of nx.cells) { c.fillStyle = C.stone3; c.fillRect(ox + cx * 4, oy + cy * 4, 3, 3); }
+        }
         const o = curOwl(), on = 'owl_' + o.id, os = spr(on);
         const oa = apprentice.anim === 'cheer' && time - apprentice.t0 < 1.2 ? 'cheer' : 'idle';
         if (os) drawFoot(c, on, W - 22, by + 24, animFrame(on, oa, time - (oa === 'cheer' ? apprentice.t0 : 0)), true);

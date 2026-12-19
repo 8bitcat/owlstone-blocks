@@ -9,3 +9,4 @@ __pycache__/
 bygg-*.log
 .vscode/
 app/store/*.mp4
+tools/_*.mjs

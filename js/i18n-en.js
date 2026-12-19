@@ -45,6 +45,8 @@ export const EN = {
   'Börja om?': 'Start over?',
   'Dag {0}: {1} flyttar in': 'Day {0}: {1} moves in',
   'Dagens': 'Daily',
+  'Lägg undan': 'Set aside',
+  'Fjärde facket': '4th slot',
   'Dagens gåva': "Today's gift",
   // Vinterljus i klostret (händelsen 18 dec–6 jan, js/vinter.js)
   'Vinterljus i klostret': 'Winter Lights at the Abbey',
