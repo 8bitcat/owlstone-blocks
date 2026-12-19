@@ -9,7 +9,7 @@ import { startServer } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'shots'); fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8983, lang = process.argv.includes('--en') ? 'en' : 'sv';
+const PORT = +(process.env.PORT || 8983), lang = process.argv.includes('--en') ? 'en' : 'sv';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const srv = await startServer(PORT);
 const browser = await chromium.launch();

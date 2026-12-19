@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 
-const PORT = 8986;
+const PORT = +(process.env.PORT || 8986);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let fel = 0;
 const check = (ok, s) => { console.log((ok ? '✓ ' : '✗ ') + s); if (!ok) fel++; };
